@@ -429,7 +429,7 @@ ROUTES.comida = (v) => {
   const h = location.hash.split("/")[1];
   const sel = h != null ? Number(h) : semanaMenu();
   const W = MENU.semanas[sel]; const tot = totales(W.comidas);
-  let html = `<div class="banner info"><b>${esc(MENU.titulo)}</b>: cada semana comes lo mismo los 7 días. La semana siguiente cambian la carne, el acompañante de la cena y la merienda. La carne, el arroz y la papa se pesan en crudo. Próximo menú: ${esc(MENU.proximoCambio)}.</div>`;
+  let html = `<div class="banner info"><b>${esc(MENU.titulo)}</b>: almuerzo siempre con pechuga y cena siempre con cerdo. Cada semana comes lo mismo los 7 días; de una semana a otra cambian la papa o el boniato de la cena y la merienda. La carne, el arroz y la papa se pesan en crudo. Próximo menú: ${esc(MENU.proximoCambio)}.</div>`;
   html += `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>${esc(W.nombre)}</h2><div class="row between"><div><div class="muted small">Cada día</div><div class="stat">${tot.k.toLocaleString("es")} kcal</div></div>
     <div style="text-align:right"><div class="muted small">Proteína</div><div class="stat">${tot.p} g</div></div></div>
@@ -471,7 +471,8 @@ ROUTES.compras = (v) => {
     html += `<button class="check ${on ? "done" : ""}" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box">${on ? "✓" : ""}</span></button>`;
   });
   html += `<h3>De vez en cuando</h3><table class="t">${COMPRAS.deVezEnCuando.map((x) => `<tr><td>${esc(x[0])}<div class="muted small">${esc(x[1])}</div></td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
-    <button class="btn sec small" id="reset-c" style="margin-top:10px">Vaciar lista</button></div>`;
+    <div class="banner" style="margin-top:10px">🛢️ ${esc(COMPRAS.siempre)}</div>
+    <button class="btn sec small" id="reset-c">Vaciar lista</button></div>`;
   html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
   v.innerHTML = html;
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "compras/" + b.dataset.sem; }));
@@ -493,6 +494,7 @@ ROUTES.prep = (v) => {
   PREP.domingo.forEach((p, i) => { const on = S.domingo.hechos[i]; html += `<button class="check ${on ? "done" : ""}" data-p="${i}"><span class="time">${i + 1}</span><span class="ttl">${esc(prepTexto(p, W))}</span><span class="box">${on ? "✓" : ""}</span></button>`; });
   html += `</div>`;
   html += `<div class="card"><h2>🌙 Cada noche, después del gym (~20 min)</h2><p class="muted small" style="margin-top:0">Haces la cena de hoy y dejas listo todo lo de mañana.</p><ol style="padding-left:20px">${PREP.noche.map((p) => `<li style="margin-bottom:8px">${esc(prepTexto(p, W))}</li>`).join("")}</ol><div class="banner">${esc(PREP.miercoles)}</div></div>`;
+  html += `<div class="card"><h2>🧂 Sabor sin calorías</h2><p class="muted small" style="margin-top:0">Ideas para que la comida sepa bien sin sumar calorías.</p>${PREP.sabor.map((x) => `<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}</div>`;
   html += `<div class="card"><h2>☀️ Por la mañana (2 min)</h2><p>${esc(PREP.manana)}</p><h2>🕒 Almuerzo</h2><p>${esc(PREP.almuerzo)}</p></div>`;
   v.innerHTML = html;
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "prep/" + b.dataset.sem; }));
