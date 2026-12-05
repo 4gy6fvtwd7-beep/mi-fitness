@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.3.2";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -178,7 +178,7 @@ const PREP = {
       "1 bolsa de pechuga y 1 de cerdo, a la nevera: son para cocinar mañana por la noche. (El sábado no hace falta.)",
     ]],
     ["2. Cocina todo a la vez (~20 min)", [
-      "Arroz: 100 g crudo. Es para el almuerzo de mañana.",
+      "Arroz: {ARROZ} g crudo. Es para el almuerzo de mañana.",
       "Sartén con aceite en spray: 1 bolsa de cerdo (200 g, tu cena) y 1 bolsa de pechuga (200 g, el almuerzo de mañana).",
       "Microondas: 350 g de {C} y 150 g de vegetales congelados. Son para tu cena.",
     ]],
@@ -235,7 +235,7 @@ const COMPRAS = {
   ],
 };
 function prepTexto(t, w) {
-  return t.replace("{C}", w.carbCena)
+  return t.replace("{C}", w.carbCena).replace("{ARROZ}", typeof arrozG === "function" ? arrozG() : 100)
     .replace("{MERIENDA}", w.merienda === "atun" ? "1 lata de atún escurrido y 15 g de mayonesa light" : "1 lata de sardinas");
 }
 

@@ -57,6 +57,14 @@ const isoWeek = (k) => { const d = parseKey(k); const dow = (d.getDay() + 6) % 7
 // Semana del menú (1–4) que toca en una fecha. Antes de empezar, la semana 1.
 const semanaMenu = (k = today()) => (planEmpezo(k) ? (semanaPlan(k) - 1) % MENU.semanas.length : 0);
 const ETIQUETA = ["Desayuno", "Merienda", "Almuerzo", "Cena"];
+// Si cambias las calorías en la Revisión semanal, el arroz del almuerzo se ajusta solo (3,65 kcal por gramo crudo).
+const arrozG = () => Math.max(40, Math.min(200, Math.round((100 + (S.settings.kcal - PLAN.kcal) / 3.65) / 5) * 5));
+function semanaAjustada(i) {
+  const W = MENU.semanas[i], g = arrozG();
+  if (g === 100) return W;
+  const comidas = W.comidas.map((c) => ({ ...c, items: c.items.map((it) => it === A.arroz ? ["Arroz blanco (peso crudo)", `${g} g crudo (≈${g * 3} g cocido)`, Math.round(g * 3.65), Math.round(g * 0.07)] : it) }));
+  return { ...W, comidas };
+}
 const totales = (comidas) => comidas.reduce((a, c) => { c.items.forEach((i) => { a.k += i[2]; a.p += i[3]; }); return a; }, { k: 0, p: 0 });
 
 // Items del día para el anillo
@@ -224,7 +232,7 @@ $("#btn-more").addEventListener("click", () => go("mas"));
 ROUTES.hoy = (v) => {
   const k = today(), d = day(k), dow = parseKey(k).getDay(), ses = sesionDe(k);
   const p = progresoDia(k), pct = Math.round(p.pct * 100), streak = racha();
-  const ws = semanaMenu(k), W = MENU.semanas[ws];
+  const ws = semanaMenu(k), W = semanaAjustada(ws);
   const comidaDe = { desayuno: W.comidas[0], merienda: W.comidas[1], almuerzo: W.comidas[2], cena: W.comidas[3] };
   let html = "";
 
@@ -428,7 +436,7 @@ ROUTES.historial = (v) => {
 ROUTES.comida = (v) => {
   const h = location.hash.split("/")[1];
   const sel = h != null ? Number(h) : semanaMenu();
-  const W = MENU.semanas[sel]; const tot = totales(W.comidas);
+  const W = semanaAjustada(sel); const tot = totales(W.comidas);
   let html = `<div class="banner info"><b>${esc(MENU.titulo)}</b>: almuerzo siempre con pechuga y cena siempre con cerdo. Cada semana comes lo mismo los 7 días; de una semana a otra cambian la papa o el boniato de la cena y la merienda. La carne, el arroz y la papa se pesan en crudo. Próximo menú: ${esc(MENU.proximoCambio)}.</div>`;
   html += `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>${esc(W.nombre)}</h2><div class="row between"><div><div class="muted small">Cada día</div><div class="stat">${tot.k.toLocaleString("es")} kcal</div></div>
@@ -485,7 +493,7 @@ ROUTES.prep = (v) => {
   const k = today(), dow = parseKey(k).getDay();
   const h = location.hash.split("/")[1];
   const sel = h != null ? Number(h) : (dow === 0 ? semanaMenu(addDays(k, 1)) : semanaMenu(k));
-  const W = MENU.semanas[sel];
+  const W = semanaAjustada(sel);
   const wk = `${isoWeek(addDays(k, 1))}#${sel}`;
   if (S.domingo.semana !== wk) S.domingo = { semana: wk, hechos: {} };
   let html = `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
@@ -638,9 +646,9 @@ ROUTES.revision = (v) => {
     ${rec.delta && puede ? `<button class="btn" id="aplicar">Aplicar ${rec.delta > 0 ? "+" : ""}${rec.delta} kcal</button>` : ""}
     <p class="muted small">Regla: menos de 0,5 lb/sem y la cintura no baja → −150–200 kcal. Más de 1,5 lb/sem o la fuerza cae → +150–200 kcal. Si el peso está estable pero la cintura baja y la fuerza sube, no se toca.</p></div>`;
   html += `<div class="card"><h2>Cómo hacer el ajuste en el plato</h2>
-    <p><b>−150 kcal:</b> quita el ½ maduro del almuerzo (110) y la mayonesa de la merienda (55).</p>
-    <p><b>+150 kcal:</b> añade ½ taza de arroz cocido (~105) y 1 cdta de aceite (40).</p>
-    <p class="muted small">Si prefieres que cambie el menú completo, pídelo en el proyecto y lo actualizo aquí.</p></div>`;
+    <p>No tienes que hacer cuentas: al aplicar un ajuste, la app cambia sola el <b>arroz del almuerzo</b> en Mi día, Comida y Preparación.</p>
+    <p><b>−150 kcal</b> = 40 g menos de arroz crudo. <b>+150 kcal</b> = 40 g más.</p>
+    <p class="muted small">Ahora mismo: ${arrozG()} g de arroz crudo al día. Se toca el arroz porque así la proteína se queda igual (lo que protege el músculo). Si prefieres otro cambio, pídelo en el proyecto.</p></div>`;
   html += `<div class="card"><h2>Ajuste manual</h2><div class="row"><button class="btn sec" data-adj="-150">−150</button><button class="btn sec" data-adj="150" style="margin-top:0">+150</button></div></div>`;
   v.innerHTML = html;
   const ap = (delta) => { st.kcal += delta; st.ajustes.push({ fecha: k, delta, kcal: st.kcal }); save(); toast(`Nuevo objetivo: ${st.kcal} kcal`); render(); };
