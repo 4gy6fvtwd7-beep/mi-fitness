@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -153,7 +153,7 @@ const MENU = {
     ["Endulzantes sin calorías", "Splenda y stevia están aprobados por la FDA. Cambiar azúcar por endulzante ayuda un poco a controlar el peso. La OMS (2023) no los recomienda como estrategia principal, así que úsalos con moderación (café y leche).", "Rogers et al. 2016; Laviada-Molina et al. 2020; OMS 2023"],
     ["Vegetales en el almuerzo y la cena", "Ensalada al mediodía y vegetales en la cena: unas 2 porciones al día más la fruta. Más fibra, vitaminas y saciedad con muy pocas calorías.", "OMS; Aune et al. 2017; Reynolds et al. 2019"],
     ["Aceite en spray para cocinar", "El spray marca \"0 kcal\" porque una ráfaga de 1/3 de segundo tiene menos de 5 kcal. Usado así, apenas suma. Si echas mucho rato, sí suma.", "Etiquetado FDA (21 CFR 101.9)"],
-    ["Comida hecha el día antes", "Arroz, carne cocinada y huevos duros se conservan seguros en la nevera hasta 3–4 días (huevos duros, 7). Por eso el arroz se hace 2 veces por semana.", "USDA, tabla de conservación en frío"],
+    ["Comida hecha el día antes", "El almuerzo se cocina la noche anterior y se come en menos de 24 h: muy por debajo de los 3–4 días que aguantan la carne y el arroz cocinados en la nevera. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
   ],
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
@@ -168,20 +168,29 @@ const MENU = {
 const PREP = {
   domingo: [
     "Separa la carne en bolsas de 200 g crudos: 7 de pechuga (almuerzos) y 7 de cerdo (cenas). Escribe en cada bolsa \"P\" o \"C\".",
-    "Deja en la nevera 3 bolsas: 1 de cerdo (cena de hoy), 1 de pechuga (almuerzo de mañana) y 1 de cerdo (cena de mañana). Congela las otras 11.",
+    "Deja 2 bolsas en la nevera (1 de cerdo y 1 de pechuga): son las que cocinas esta noche. Congela las otras 12.",
     "Hierve 21 huevos (los desayunos de la semana) y guárdalos en la nevera con cáscara. Duran 7 días.",
-    "Cocina 400 g de arroz crudo y repártelo en 4 táperes (≈300 g cocido cada uno): almuerzos de lunes a jueves.",
     "Después haz lo de \"Cada noche\".",
   ],
+  // Cada noche: [título, [pasos]]
   noche: [
-    "Pasa del congelador a la nevera: 1 bolsa de pechuga (almuerzo de pasado mañana) y 1 de cerdo (cena de pasado mañana).",
-    "En la misma sartén, con aceite en spray: cocina la bolsa de cerdo (tu cena) y la de pechuga (el almuerzo de mañana). La pechuga va al táper del almuerzo, con su arroz.",
-    "Al táper del almuerzo: 120 g de frijoles negros de lata (ya vienen cocidos, no se cocinan). Abre 1 lata cada 2 noches, escúrrela y enjuágala; la otra mitad, tapada en la nevera para mañana.",
-    "Ensalada de mañana en un recipiente aparte: 80 g de repollo rallado de bolsa + ½ tomate picado. El limón y los 5 g de aceite de oliva se echan al comer.",
-    "Tu cena de ahora: 350 g de {C} al microondas, 150 g de vegetales congelados al microondas y 10 g de aceite de oliva en crudo por encima.",
-    "Merienda de mañana: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto en la nevera, con 1 guineo. Echa 30 g de whey en el shaker seco.",
+    ["1. Saca del congelador", [
+      "1 bolsa de pechuga y 1 de cerdo, a la nevera: son para cocinar mañana por la noche. (El sábado no hace falta.)",
+    ]],
+    ["2. Cocina todo a la vez (~20 min)", [
+      "Arroz: 100 g crudo. Es para el almuerzo de mañana.",
+      "Sartén con aceite en spray: 1 bolsa de cerdo (200 g, tu cena) y 1 bolsa de pechuga (200 g, el almuerzo de mañana).",
+      "Microondas: 350 g de {C} y 150 g de vegetales congelados. Son para tu cena.",
+    ]],
+    ["3. Tu cena de ahora", [
+      "El cerdo + la {C} + los vegetales, con 10 g de aceite de oliva en crudo por encima.",
+    ]],
+    ["4. Deja listo lo de mañana", [
+      "Táper del almuerzo: la pechuga + el arroz + 120 g de frijoles negros de lata (ya vienen cocidos; 1 lata da para 2 días: la otra mitad, tapada en la nevera).",
+      "Ensalada, en otro recipiente: 80 g de repollo rallado de bolsa + ½ tomate. El limón y 5 g de aceite de oliva se echan al comer.",
+      "Merienda: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto, con 1 guineo. Echa 30 g de whey en el shaker seco.",
+    ]],
   ],
-  miercoles: "El miércoles por la noche, además: cocina 300 g de arroz crudo y repártelo en 3 táperes (almuerzos de viernes, sábado y domingo).",
   manana: "Por la mañana no cocinas: 3 huevos duros, 3 rebanadas de pan, 1 guineo y café con 240 ml de leche y Splenda o stevia.",
   almuerzo: "A las 15:00: calienta el táper 2 minutos. La ensalada va fría, con limón y los 5 g de aceite de oliva.",
   sabor: [

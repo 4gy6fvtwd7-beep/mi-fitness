@@ -249,7 +249,7 @@ ROUTES.hoy = (v) => {
     let sub = "";
     if (c) sub = (c.nombre.includes(": ") ? `<span class="sub" style="color:var(--text);margin-top:2px">${esc(c.nombre.split(": ")[1])}</span>` : "") +c.items.map((i) => `<span class="sub">• ${esc(i[0])}: <b>${esc(i[1])}</b></span>`).join("") + `<span class="sub">≈ ${totales([c]).k} kcal · ${totales([c]).p} g de proteína</span>`;
     else if (h.id === "gym") sub = `<span class="sub">${esc(RUTINA[ses].nombre)} · toca para abrir la rutina</span>`;
-    else if (h.id === "prep") sub = (dow === 0 ? `<span class="sub" style="color:var(--warn)">Hoy es domingo: primero los pasos del domingo (Más → Preparación).</span>` : "") + PREP.noche.map((t, i) => `<span class="sub">${i + 1}. ${esc(prepTexto(t, W))}</span>`).join("") + (dow === 3 ? `<span class="sub" style="color:var(--warn)">${esc(PREP.miercoles)}</span>` : "");
+    else if (h.id === "prep") sub = (dow === 0 ? `<span class="sub" style="color:var(--warn)">Hoy es domingo: primero los pasos del domingo (Más → Preparación).</span>` : "") + PREP.noche.map(([t, pasos]) => `<span class="sub" style="color:var(--text);margin-top:4px"><b>${esc(t)}</b></span>` + pasos.map((x) => `<span class="sub">• ${esc(prepTexto(x, W))}</span>`).join("")).join("");
     html += `<button class="check ${d.checks[h.id] ? "done" : ""}" data-check="${h.id}"><span class="time">${h.hora}</span><span class="ttl">${esc(c ? ETIQUETA[["desayuno", "merienda", "almuerzo", "cena"].indexOf(h.id)] : h.titulo)}${sub}</span><span class="box">${d.checks[h.id] ? "✓" : ""}</span></button>`;
   });
   html += `<button class="check ${d.creatina ? "done" : ""}" id="creatina"><span class="time">💊</span><span class="ttl">Creatina<span class="sub">${esc(PLAN.creatina)}, a cualquier hora (por ejemplo, en el batido)</span></span><span class="box">${d.creatina ? "✓" : ""}</span></button>`;
@@ -493,7 +493,7 @@ ROUTES.prep = (v) => {
   html += `<div class="card"><h2>📅 Domingo (después de la compra, ~40 min)</h2>`;
   PREP.domingo.forEach((p, i) => { const on = S.domingo.hechos[i]; html += `<button class="check ${on ? "done" : ""}" data-p="${i}"><span class="time">${i + 1}</span><span class="ttl">${esc(prepTexto(p, W))}</span><span class="box">${on ? "✓" : ""}</span></button>`; });
   html += `</div>`;
-  html += `<div class="card"><h2>🌙 Cada noche, después del gym (~20 min)</h2><p class="muted small" style="margin-top:0">Haces la cena de hoy y dejas listo todo lo de mañana.</p><ol style="padding-left:20px">${PREP.noche.map((p) => `<li style="margin-bottom:8px">${esc(prepTexto(p, W))}</li>`).join("")}</ol><div class="banner">${esc(PREP.miercoles)}</div></div>`;
+  html += `<div class="card"><h2>🌙 Cada noche, después del gym (~20 min)</h2><p class="muted small" style="margin-top:0">Haces la cena de hoy y dejas listo todo lo de mañana.</p>${PREP.noche.map(([t, pasos]) => `<h3>${esc(t)}</h3><ul style="padding-left:20px;margin:0 0 6px">${pasos.map((x) => `<li style="margin-bottom:6px">${esc(prepTexto(x, W))}</li>`).join("")}</ul>`).join("")}</div>`;
   html += `<div class="card"><h2>🧂 Sabor sin calorías</h2><p class="muted small" style="margin-top:0">Ideas para que la comida sepa bien sin sumar calorías.</p>${PREP.sabor.map((x) => `<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}</div>`;
   html += `<div class="card"><h2>☀️ Por la mañana (2 min)</h2><p>${esc(PREP.manana)}</p><h2>🕒 Almuerzo</h2><p>${esc(PREP.almuerzo)}</p></div>`;
   v.innerHTML = html;
