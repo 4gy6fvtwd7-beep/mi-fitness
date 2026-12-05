@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -172,7 +172,7 @@ const PREP = {
   noche: [
     "Pasa la bolsa de carne de pasado mañana del congelador a la nevera.",
     "Cocina la bolsa de carne de hoy (400 g crudos) con {OIL} de aceite y pártela en 2 partes iguales: una para la cena de ahora y otra en el táper del almuerzo de mañana.",
-    "Añade al táper del almuerzo 120 g de frijoles (1 lata escurrida = 2 almuerzos; guarda la otra mitad tapada en la nevera).",
+    "Añade al táper del almuerzo 120 g de frijoles negros de lata (ya vienen cocidos: no se cocinan). Ábrela, escúrrela y enjuágala: da para 2 almuerzos. La otra mitad, en un recipiente tapado en la nevera para mañana (aguanta 3–4 días).",
     "Para la cena de ahora: 350 g de {C} al microondas y 130 g de vegetales congelados.",
     "Merienda de mañana: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto en la nevera, con 1 guineo. Echa 30 g de whey en el shaker seco.",
   ],
@@ -188,7 +188,7 @@ const BASE = [
   ["Guineos", "14", "1 en el desayuno y 1 en la merienda", "$3"],
   ["Leche descremada", "½ galón", "240 ml al día", "$2,50–3"],
   ["Arroz blanco", "1 bolsa de 2 lb (907 g)", "700 g para 7 almuerzos", "$2–2,50"],
-  ["Frijoles negros de lata (15,5 oz)", "4 latas", "7 almuerzos de 120 g", "$4"],
+  ["Frijoles negros de lata, simples, sin condimentar (15,5 oz; por ejemplo Goya Black Beans)", "4 latas", "7 almuerzos de 120 g", "$4"],
   ["Vegetales mixtos congelados", "2 bolsas de 16 oz", "7 cenas de 130 g", "$4"],
 ];
 const carne = (p) => p === "pechuga"
