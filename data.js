@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -26,7 +26,6 @@ const HORARIO = [
   { id: "gym",      hora: "18:00", titulo: "Gym",       tipo: "gym" },
   { id: "cena",     hora: "20:00", titulo: "Cena",      tipo: "comida" },
   { id: "prep",     hora: "20:45", titulo: "Merienda de mañana lista + bolsas a la nevera", tipo: "habito" },
-  { id: "dormir",   hora: "21:30", titulo: "A dormir",  tipo: "habito" },
 ];
 
 // ---------------- RUTINA (torso / pierna, 4 días) ----------------
@@ -97,116 +96,228 @@ const RUTINA = {
 };
 
 // ---------------- MENÚ DEL MES ----------------
+// Cada semana se come LO MISMO los 7 días (menos ollas). La semana siguiente cambian las recetas.
+// items: [alimento, cantidad, kcal, proteína g]
+const DESAYUNO = { nombre: "Huevos revueltos con pan y café con leche", hora: "5:30", items: [
+  ["Huevos revueltos con aceite en spray", "3 huevos", 215, 19],
+  ["Pan de molde tostado", "3 rebanadas", 210, 9],
+  ["Guineo", "1", 105, 1],
+  ["Café con leche descremada, endulzado con Splenda o stevia (0 kcal)", "1 taza de leche (8 oz)", 85, 8],
+]};
+const MERIENDA_ATUN = { nombre: "Sándwich de atún + batido de whey", hora: "9:15", items: [
+  ["Pan de molde", "2 rebanadas", 140, 6],
+  ["Atún en agua, escurrido", "1 lata de 5 oz", 120, 26],
+  ["Mayonesa light", "1 cucharada", 55, 0],
+  ["Whey sabor chocolate o vainilla (ya viene dulce) con agua fría", "1 cacito", 120, 24],
+  ["Guineo", "1", 105, 1],
+]};
+const MERIENDA_SARDINA = { nombre: "Sándwich de sardinas + batido de whey", hora: "9:15", items: [
+  ["Pan de molde", "2 rebanadas", 140, 6],
+  ["Sardinas en salsa de tomate, con limón y cebolla", "1 lata de 3,75 oz", 170, 20],
+  ["Whey sabor chocolate o vainilla (ya viene dulce) con agua fría", "1 cacito", 120, 24],
+  ["Guineo", "1", 105, 1],
+]};
+
 const MENU = {
   mes: 1,
-  titulo: "Mes 1 · Versión económica",
+  titulo: "Mes 1",
   desde: "2026-12-07",
   proximoCambio: "inicios de enero 2027",
-  comidas: {
-    desayuno: { nombre: "Desayuno", hora: "5:30", items: [
-      ["Huevos revueltos con aceite en spray", "3", 215, 19],
-      ["Arepas de harina PAN", "2 (⅔ taza de harina)", 280, 6],
-      ["Guineo", "1", 105, 1],
-      ["Café con leche descremada", "¾ taza de leche", 65, 6],
-    ]},
-    meriendaA: { nombre: "Merienda A: sándwich de atún", hora: "9:15", items: [
-      ["Pan de molde", "2 rebanadas", 140, 6],
-      ["Atún en agua", "1 lata de 5 oz", 120, 26],
-      ["Mayonesa light", "1 cda", 55, 0],
-      ["Whey con agua fría", "1 cacito", 120, 24],
-      ["Guineo", "1", 105, 1],
-    ]},
-    meriendaB: { nombre: "Merienda B: sándwich de sardinas", hora: "9:15", items: [
-      ["Pan de molde", "2 rebanadas", 140, 6],
-      ["Sardinas en agua o tomate + limón y cebolla", "1 lata de 3,75 oz", 170, 20],
-      ["Whey con agua fría", "1 cacito", 120, 24],
-      ["Guineo", "1", 105, 1],
-    ]},
-    almuerzo: { nombre: "Almuerzo: pechuga con arroz, frijoles y maduro", hora: "15:00", items: [
-      ["Pechuga de pollo a la plancha", "1 bolsa de 7 oz cruda", 240, 45],
-      ["Arroz blanco", "1½ taza cocido (½ taza crudo)", 310, 6],
-      ["Frijoles negros de lata", "½ taza", 115, 8],
-      ["Plátano maduro (freidora de aire)", "½", 110, 1],
-      ["Ensalada de repollo y zanahoria con limón", "1 plato", 30, 1],
-    ]},
-    cenaCerdo: { nombre: "Cena: cerdo con papa", hora: "20:00", items: [
-      ["Lomo de cerdo a la plancha", "1 bolsa de 7 oz cruda", 280, 42],
-      ["Papa al microondas", "1 grande", 280, 7],
-      ["Vegetales mixtos congelados", "1 taza", 50, 2],
-      ["Aceite", "1 cdta", 40, 0],
-    ]},
-    cenaTortilla: { nombre: "Cena: tortilla de papa", hora: "20:00", items: [
-      ["Huevos", "5", 360, 30],
-      ["Papa", "1 mediana", 160, 4],
-      ["Aceite", "1 cdta", 40, 0],
-      ["Leche descremada", "1 vaso", 85, 8],
-      ["Ensalada", "1 plato", 15, 1],
-    ]},
-    cenaPechuga: { nombre: "Cena: pechuga empanizada al horno con papa", hora: "20:00", items: [
-      ["Pechuga de pollo", "1 bolsa de 7 oz cruda", 240, 45],
-      ["Papa", "1 grande", 280, 7],
-      ["Vegetales mixtos congelados", "1 taza", 50, 2],
-      ["Aceite", "1 cdta", 40, 0],
-    ]},
-    cenaLibre: { nombre: "Cena: comida libre (mejor hecha en casa)", hora: "20:00", items: [
-      ["Lo que quieras, con una buena porción de proteína", "1 plato normal", 650, 40],
-    ]},
-  },
-  // 0=domingo ... 6=sábado
-  semana: {
-    1: { merienda: "meriendaA", adobo: "Al mojo", cena: "cenaCerdo", cenaTexto: "Cerdo encebollado + papa" },
-    2: { merienda: "meriendaB", adobo: "Al limón con ajo", cena: "cenaTortilla", cenaTexto: "Tortilla de papa" },
-    3: { merienda: "meriendaA", adobo: "Con adobo y comino", cena: "cenaCerdo", cenaTexto: "Cerdo al mojo + papa" },
-    4: { merienda: "meriendaB", adobo: "En salsa criolla con tomate y cebolla", cena: "cenaTortilla", cenaTexto: "Tortilla de papa" },
-    5: { merienda: "meriendaA", adobo: "Al mojo", cena: "cenaCerdo", cenaTexto: "Cerdo + papa" },
-    6: { merienda: "meriendaB", adobo: "Al limón con ajo", cena: "cenaPechuga", cenaTexto: "Pechuga empanizada al horno + papa" },
-    0: { merienda: "meriendaA", adobo: "Con adobo", cena: "cenaLibre", cenaTexto: "Comida libre, mejor en casa" },
-  },
-  nota: "Res una vez al mes: en la semana 3, el almuerzo del miércoles y la cena del jueves son picadillo (1 lb de carne molida 93/7 en 2 bolsas de 7 oz).",
+  semanas: [
+    { nombre: "Semana 1: pollo al mojo y cerdo encebollado",
+      comidas: [
+        DESAYUNO, MERIENDA_ATUN,
+        { nombre: "Pechuga al mojo con arroz, frijoles y maduro", hora: "15:00", items: [
+          ["Pechuga de pollo a la plancha, adobada con mojo", "1 bolsa de 7 oz cruda", 240, 45],
+          ["Arroz blanco", "1½ taza cocido (½ taza crudo)", 310, 6],
+          ["Frijoles negros de lata", "½ taza", 115, 8],
+          ["Plátano maduro en la freidora de aire", "½ maduro", 110, 1],
+          ["Ensalada de repollo y zanahoria con limón", "1 plato", 30, 1],
+        ]},
+        { nombre: "Cerdo encebollado con papa y vegetales", hora: "20:00", items: [
+          ["Bistec de lomo de cerdo a la plancha con cebolla", "1 bolsa de 7 oz cruda", 280, 42],
+          ["Papa al microondas", "1 grande", 280, 7],
+          ["Vegetales mixtos congelados", "1 taza", 50, 2],
+          ["Aceite", "1 cucharadita", 40, 0],
+        ]},
+      ],
+      cocina: [
+        "Almuerzo (15 min): maduro a la freidora de aire 12 min a 400 °F. Pechuga a la plancha 5–6 min por lado. El arroz lo deja hecho la arrocera; los frijoles se calientan 1 min en el microondas.",
+        "Cena (12 min): bistec y cebolla a la plancha 4 min por lado. Mientras, la papa pinchada 8 min al microondas y los vegetales 4 min.",
+      ]},
+    { nombre: "Semana 2: arroz con pollo y tortilla de papa",
+      comidas: [
+        DESAYUNO, MERIENDA_SARDINA,
+        { nombre: "Arroz con pollo con maduro", hora: "15:00", items: [
+          ["Pechuga de pollo en cubos", "1 bolsa de 7 oz cruda", 240, 45],
+          ["Arroz amarillo (con sazón con achiote)", "½ taza crudo (1½ taza cocido)", 310, 6],
+          ["Chícharos y zanahoria congelados", "½ taza", 60, 4],
+          ["Aceite", "1 cucharadita", 40, 0],
+          ["Plátano maduro en la freidora de aire", "½ maduro", 110, 1],
+          ["Ensalada de repollo y zanahoria con limón", "1 plato", 30, 1],
+        ]},
+        { nombre: "Tortilla de papa con pan", hora: "20:00", items: [
+          ["Huevos", "5 huevos", 360, 30],
+          ["Papa en cubos", "1 mediana", 160, 4],
+          ["Aceite", "1 cucharadita", 40, 0],
+          ["Pan de molde", "2 rebanadas", 140, 6],
+          ["Ensalada de repollo y zanahoria", "1 plato", 15, 1],
+        ]},
+      ],
+      cocina: [
+        "Almuerzo (25 min, 1 sola olla): sofríe los cubos de pollo con el aceite y el sazón, echa el arroz, 1 taza de agua y los chícharos. Tapa a fuego bajo 18 min. El maduro va a la freidora mientras tanto.",
+        "Cena (15 min): papa en cubos 5 min al microondas, luego a la sartén con los 5 huevos batidos, 8–10 min.",
+      ]},
+    { nombre: "Semana 3: fricasé de pollo y cerdo al mojo con boniato",
+      comidas: [
+        DESAYUNO, MERIENDA_ATUN,
+        { nombre: "Fricasé de pollo con papa, arroz y frijoles", hora: "15:00", items: [
+          ["Pechuga en trozos guisada en salsa de tomate", "1 bolsa de 7 oz cruda", 240, 45],
+          ["Papa en trozos (en el guiso)", "1 mediana", 160, 4],
+          ["Salsa de tomate + cebolla y ajo", "¼ taza", 25, 1],
+          ["Aceite", "1 cucharadita", 40, 0],
+          ["Arroz blanco", "1 taza cocido (⅓ taza crudo)", 205, 4],
+          ["Frijoles negros de lata", "½ taza", 115, 8],
+        ]},
+        { nombre: "Cerdo al mojo con boniato y vegetales", hora: "20:00", items: [
+          ["Bistec de lomo de cerdo al mojo a la plancha", "1 bolsa de 7 oz cruda", 280, 42],
+          ["Boniato al microondas", "1 grande", 250, 4],
+          ["Vegetales mixtos congelados", "1 taza", 50, 2],
+          ["Aceite", "1 cucharadita", 40, 0],
+        ]},
+      ],
+      cocina: [
+        "Almuerzo (25 min, 1 sola olla): sofríe cebolla y ajo, añade el pollo, la papa, la salsa de tomate y ½ taza de agua. Tapa 20 min a fuego medio. El arroz lo deja hecho la arrocera.",
+        "Cena (12 min): bistec a la plancha 4 min por lado. El boniato pinchado 8–10 min al microondas y los vegetales 4 min.",
+      ]},
+    { nombre: "Semana 4: pollo en salsa criolla y pechuga empanizada",
+      comidas: [
+        DESAYUNO, MERIENDA_SARDINA,
+        { nombre: "Pollo en salsa criolla con arroz, frijoles y maduro", hora: "15:00", items: [
+          ["Pechuga en salsa criolla (tomate, cebolla y ají)", "1 bolsa de 7 oz cruda", 280, 46],
+          ["Aceite", "1 cucharadita", 40, 0],
+          ["Arroz blanco", "1½ taza cocido (½ taza crudo)", 310, 6],
+          ["Frijoles negros de lata", "½ taza", 115, 8],
+          ["Plátano maduro en la freidora de aire", "½ maduro", 110, 1],
+        ]},
+        { nombre: "Pechuga empanizada al horno con papa y vegetales", hora: "20:00", items: [
+          ["Pechuga empanizada (pan rallado) al horno o freidora de aire", "1 bolsa de 7 oz cruda", 280, 46],
+          ["Papa al microondas", "1 grande", 280, 7],
+          ["Vegetales mixtos congelados", "1 taza", 50, 2],
+        ]},
+      ],
+      cocina: [
+        "Almuerzo (20 min, 1 sartén): sofríe el tomate, la cebolla y el ají con el aceite, añade la pechuga en tiras y tapa 12 min. El arroz lo deja hecho la arrocera.",
+        "Cena (20 min): pasa la pechuga por pan rallado y a la freidora de aire 12–14 min a 400 °F. La papa 8 min al microondas y los vegetales 4 min.",
+      ]},
+  ],
+  nota: "Res una vez al mes: el domingo que quieras, cambia la cena por picadillo con 7 oz de carne molida 93/7 (300 kcal, 42 g de proteína). El domingo también puedes hacer tu comida libre, mejor hecha en casa.",
   intercambios: [
     { grupo: "Proteína (40–50 g)", opciones: ["1 bolsa de 7 oz de pechuga", "1 bolsa de 7 oz de lomo de cerdo", "2 latas de atún en agua (5 oz)", "2 latas de sardinas", "6 huevos (36 g, más calorías)"] },
-    { grupo: "Carbohidrato (~300 kcal)", opciones: ["1½ taza de arroz cocido", "1 papa grande", "2 arepas", "4 rebanadas de pan", "1 maduro entero + ½ taza de arroz"] },
+    { grupo: "Carbohidrato (~300 kcal)", opciones: ["1½ taza de arroz cocido", "1 papa grande", "1 boniato grande", "4 rebanadas de pan", "1 maduro entero + ½ taza de arroz"] },
     { grupo: "Fruta (~100 kcal)", opciones: ["1 guineo", "1 manzana grande", "1 naranja grande", "1 taza de piña"] },
-    { grupo: "Grasa (~40–50 kcal)", opciones: ["1 cdta de aceite", "1 cda de mayonesa light", "¼ de aguacate pequeño"] },
-    { grupo: "Lácteo", opciones: ["1 vaso de leche descremada", "1 cacito de whey con agua (más proteína)"] },
+    { grupo: "Grasa (~40–50 kcal)", opciones: ["1 cucharadita de aceite", "1 cucharada de mayonesa light", "¼ de aguacate pequeño"] },
+    { grupo: "Endulzar", opciones: ["Splenda o stevia: 0 kcal", "Si usas azúcar: 1 cucharadita = 16 kcal (máximo 2 al día)"] },
   ],
 };
 
-// ---------------- COMPRAS (1 semana, Presidente) ----------------
+// ---------------- COMPRAS: una lista por semana (Presidente) ----------------
+// [producto, cantidad exacta, para qué, precio aprox.]
+const BASE_SEMANA = [
+  ["Huevos", "1 cartón de 30", "21 para los desayunos", "$7–9"],
+  ["Pan de molde", "2 paquetes (~20 rebanadas c/u)", "Desayunos y meriendas (35 rebanadas)", "$5–6"],
+  ["Guineos", "14", "1 en el desayuno y 1 en la merienda", "$3"],
+  ["Leche descremada", "½ galón", "Café con leche (1 taza al día)", "$2,50–3"],
+  ["Limones y ajo", "4 limones, 1 cabeza de ajo", "Adobos y aliño", "$2"],
+];
 const COMPRAS = {
   tienda: "Presidente (carne al peso, paquetes pequeños)",
-  costo: "$55–65 a la semana",
-  items: [
-    ["Pechuga de pollo sin hueso ni piel", "3,5 lb", "8 bolsas de 7 oz", "$9–11"],
-    ["Lomo de cerdo sin hueso (pide bistecs finos)", "1,5 lb", "3 bolsas de 7 oz", "$4–5"],
-    ["Huevos", "1 cartón de 30", "Desayunos + 2 tortillas", "$7–9"],
-    ["Atún en agua (5 oz)", "4 latas", "Meriendas A", "$4–5"],
-    ["Sardinas en agua o tomate", "3 latas", "Meriendas B", "$3–5"],
-    ["Pan de molde", "1 paquete (~20 rebanadas)", "Meriendas", "$2,50–3"],
-    ["Arroz blanco", "1 bolsa de 2 lb", "7 almuerzos", "$2–2,50"],
-    ["Frijoles negros de lata (15,5 oz)", "3 latas", "7 almuerzos", "$3"],
-    ["Plátanos maduros", "4", "½ por almuerzo", "$2,50"],
-    ["Guineos", "14", "Desayuno + merienda", "$3"],
-    ["Papas", "4 grandes + 2 medianas", "Cenas + tortillas", "$3"],
-    ["Vegetales mixtos congelados", "1 bolsa de 16 oz", "4 cenas", "$2"],
-    ["Leche descremada", "½ galón", "Café + tortillas", "$2,50–3"],
-    ["Repollo, zanahoria, cebolla, tomate, ajo, limón", "1 repollo peq., 1 lb zanahoria, 2 cebollas, 2 tomates, 1 ajo, 4 limones", "Ensaladas y adobos", "$6"],
-    ["Harina PAN (dura 2 semanas)", "1 kg", "14 arepas", "$3"],
+  semanas: [
+    { costo: "$60–70", items: [
+      ["Pechuga de pollo sin hueso ni piel", "3,25 lb", "7 bolsas de 7 oz (almuerzos)", "$8–10"],
+      ["Lomo de cerdo sin hueso (pide bistecs finos)", "3,25 lb", "7 bolsas de 7 oz (cenas)", "$8–9"],
+      ["Atún en agua (5 oz)", "7 latas", "Meriendas", "$7"],
+      ["Arroz blanco", "1 bolsa de 2 lb", "Almuerzos", "$2–2,50"],
+      ["Frijoles negros de lata (15,5 oz)", "2 latas", "Almuerzos", "$2"],
+      ["Plátanos maduros", "4", "½ por almuerzo", "$2,50"],
+      ["Papas", "7 grandes", "Cenas", "$4"],
+      ["Vegetales mixtos congelados", "2 bolsas de 16 oz", "Cenas", "$4"],
+      ["Cebollas", "3", "Encebollado", "$1,50"],
+      ["Repollo pequeño y zanahoria", "1 repollo, 1 lb de zanahoria", "Ensalada del almuerzo", "$3"],
+      ...BASE_SEMANA,
+    ]},
+    { costo: "$55–65", items: [
+      ["Pechuga de pollo sin hueso ni piel", "3,25 lb", "7 bolsas de 7 oz (almuerzos)", "$8–10"],
+      ["Huevos (extra para las tortillas)", "1 cartón de 30 más (2 en total)", "35 para las tortillas", "$7–9"],
+      ["Sardinas en salsa de tomate", "7 latas", "Meriendas", "$7–9"],
+      ["Arroz blanco", "1 bolsa de 2 lb", "Arroz con pollo", "$2–2,50"],
+      ["Sazón con achiote", "1 cajita", "Arroz con pollo", "$1,50"],
+      ["Chícharos y zanahoria congelados", "1 bolsa de 16 oz", "Arroz con pollo", "$1,50"],
+      ["Plátanos maduros", "4", "½ por almuerzo", "$2,50"],
+      ["Papas", "7 medianas", "Tortillas", "$3"],
+      ["Pan de molde (extra para la cena)", "1 paquete más (3 en total)", "14 rebanadas para las cenas", "$2,50"],
+      ["Cebolla", "1", "Tortilla", "$0,50"],
+      ["Repollo pequeño y zanahoria", "1 repollo, 1 lb de zanahoria", "Ensaladas", "$3"],
+      ...BASE_SEMANA,
+    ]},
+    { costo: "$60–70", items: [
+      ["Pechuga de pollo sin hueso ni piel", "3,25 lb", "7 bolsas de 7 oz (almuerzos)", "$8–10"],
+      ["Lomo de cerdo sin hueso (pide bistecs finos)", "3,25 lb", "7 bolsas de 7 oz (cenas)", "$8–9"],
+      ["Atún en agua (5 oz)", "7 latas", "Meriendas", "$7"],
+      ["Arroz blanco", "1 bolsa de 2 lb", "Almuerzos", "$2–2,50"],
+      ["Frijoles negros de lata (15,5 oz)", "2 latas", "Almuerzos", "$2"],
+      ["Papas", "7 medianas", "Fricasé", "$3"],
+      ["Salsa de tomate (8 oz)", "2 latas", "Fricasé", "$2"],
+      ["Boniatos", "7 grandes", "Cenas", "$6–7"],
+      ["Vegetales mixtos congelados", "2 bolsas de 16 oz", "Cenas", "$4"],
+      ["Cebollas", "2", "Fricasé", "$1"],
+      ...BASE_SEMANA,
+    ]},
+    { costo: "$60–70", items: [
+      ["Pechuga de pollo sin hueso ni piel", "6,25 lb", "14 bolsas de 7 oz (almuerzos y cenas)", "$15–19"],
+      ["Sardinas en salsa de tomate", "7 latas", "Meriendas", "$7–9"],
+      ["Arroz blanco", "1 bolsa de 2 lb", "Almuerzos", "$2–2,50"],
+      ["Frijoles negros de lata (15,5 oz)", "2 latas", "Almuerzos", "$2"],
+      ["Plátanos maduros", "4", "½ por almuerzo", "$2,50"],
+      ["Tomates, cebollas y 1 ají", "4 tomates, 3 cebollas, 1 ají", "Salsa criolla", "$4"],
+      ["Pan rallado", "1 lata pequeña", "Empanizado", "$2"],
+      ["Papas", "7 grandes", "Cenas", "$4"],
+      ["Vegetales mixtos congelados", "2 bolsas de 16 oz", "Cenas", "$4"],
+      ...BASE_SEMANA,
+    ]},
   ],
   deVezEnCuando: [
-    ["Whey 5 lb + creatina 500 g", "Whey ~10 semanas, creatina ~4 meses", "$70–95"],
-    ["Despensa: mojo, adobo, comino, aceite en spray, aceite, mayonesa light", "Cuando se acabe", "$12–15"],
+    ["Whey sabor chocolate o vainilla 5 lb + creatina monohidratada 500 g", "Whey ~10 semanas, creatina ~4 meses", "$70–95"],
+    ["Despensa: mojo, adobo, comino, aceite en spray, aceite, mayonesa light, Splenda o stevia", "Cuando se acabe", "$15–18"],
   ],
 };
 
-// ---------------- DOMINGO: PREPARACIÓN (40 min) ----------------
+// ---------------- DOMINGO: PREPARACIÓN (40 min), por semana ----------------
 const DOMINGO = [
-  "Pesa y embolsa la carne: 8 bolsas de pechuga y 3 de cerdo, de 7 oz crudas cada una.",
-  "Echa el adobo a cada bolsa y escribe el día con marcador.",
-  "Aplana las bolsas y congélalas todas, menos la del almuerzo del lunes.",
-  "Ralla el repollo y la zanahoria (aguanta 3–4 días cerrado) y pica la cebolla.",
-  "Pasa a la nevera las bolsas del lunes (almuerzo y cena).",
-  "Haz la merienda del lunes y deja el cacito de whey en el shaker seco.",
+  [
+    "Pesa y embolsa la carne: 7 bolsas de pechuga con mojo y 7 de cerdo con adobo y cebolla, de 7 oz crudas cada una.",
+    "Aplana las bolsas y congélalas, menos las 2 del lunes (pásalas a la nevera).",
+    "Ralla el repollo y la zanahoria (aguanta 3–4 días cerrado).",
+    "Haz la merienda del lunes y deja el cacito de whey en el shaker seco.",
+  ],
+  [
+    "Corta la pechuga en cubos y haz 7 bolsas de 7 oz con un poco de sazón y ajo.",
+    "Aplana las bolsas y congélalas, menos la del lunes (pásala a la nevera).",
+    "Ralla el repollo y la zanahoria (aguanta 3–4 días cerrado).",
+    "Haz la merienda del lunes y deja el cacito de whey en el shaker seco.",
+  ],
+  [
+    "Corta la pechuga en trozos y haz 7 bolsas de 7 oz con ajo y comino. Haz 7 bolsas de cerdo de 7 oz con mojo.",
+    "Aplana las bolsas y congélalas, menos las 2 del lunes (pásalas a la nevera).",
+    "Pica la cebolla para el fricasé de la semana y guárdala en un recipiente cerrado.",
+    "Haz la merienda del lunes y deja el cacito de whey en el shaker seco.",
+  ],
+  [
+    "Haz 14 bolsas de pechuga de 7 oz: 7 en tiras para la salsa criolla (almuerzo) y 7 enteras para empanizar (cena).",
+    "Aplana las bolsas y congélalas, menos las 2 del lunes (pásalas a la nevera).",
+    "Pica el tomate, la cebolla y el ají de la salsa criolla (aguanta 4 días en la nevera).",
+    "Haz la merienda del lunes y deja el cacito de whey en el shaker seco.",
+  ],
 ];
 
 // ---------------- APRENDE (consejos basados en evidencia) ----------------
