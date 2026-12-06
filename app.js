@@ -27,7 +27,7 @@ const STORE = "mifit.v1";
 const defaults = () => ({
   settings: { alturaCm: null, pesoMeta: null, kcal: PLAN.kcal, unidad: "in", ajustes: [] },
   days: {}, pesos: {}, medidas: [], gym: [], gymDraft: null,
-  compras: { semana: "", hechos: {} }, domingo: { semana: "", hechos: {} },
+  compras: {}, domingo: {},
 });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE) || "{}")); }
@@ -45,6 +45,15 @@ function modal(html) {
   const m = $("#modal"); $("#modal-body").innerHTML = html;
   if (!m.open) m.showModal();
   return m;
+}
+// Marcas de la compra y del domingo: guardadas por semana, no se borran al cambiar de semana.
+function marcas(store, ck) {
+  let m = S[store];
+  if (!m || typeof m !== "object" || "semana" in m) { const old = m; m = {}; if (old && old.semana) m[old.semana] = old.hechos || {}; S[store] = m; }
+  m[ck] ||= {};
+  const keys = Object.keys(m).sort();
+  while (keys.length > 16) delete m[keys.shift()];
+  return m[ck];
 }
 function closeModal() { const m = $("#modal"); if (m.open) m.close(); }
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
@@ -476,16 +485,15 @@ ROUTES.compras = (v) => {
   const sel = h != null ? Number(h) : def;
   const L = COMPRAS.semanas[sel];
   const ck = `${isoWeek(manana)}#${sel}`;
-  if (S.compras.semana !== ck) S.compras = { semana: ck, hechos: {} };
-  if (S.domingo.semana !== ck) S.domingo = { semana: ck, hechos: {} };
-  const hechos = Object.values(S.compras.hechos).filter(Boolean).length;
+  const HC = marcas("compras", ck); save();
+  const hechos = Object.values(HC).filter(Boolean).length;
   let html = `<div class="seg">${COMPRAS.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === def ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>🛒 Lista para la ${esc(MENU.semanas[sel].nombre.split(":")[0].toLowerCase())}</h2><div class="muted small">${esc(MENU.semanas[sel].nombre.split(": ")[1] || "")}<br>${esc(COMPRAS.tienda)} · unos ${esc(L.costo)} · cubre los 7 días exactos${sel === def ? " · • = la que te toca comprar ahora" : ""}</div>
     <div class="bar" style="margin:10px 0"><i style="width:${(hechos / L.items.length) * 100}%"></i></div><div class="muted small" style="margin-bottom:8px">${hechos} de ${L.items.length} en el carrito</div>`;
   L.items.forEach((it0, i) => {
     let it = it0;
     if (it0[0] === "Arroz blanco" && arrozG() !== 100) { const g = arrozG() * 7, n = Math.ceil(g / 907); it = [it0[0], n > 1 ? `${n} bolsas de 2 lb` : it0[1], `${g} g para 7 almuerzos`, it0[3]]; }
-    const on = S.compras.hechos[i];
+    const on = HC[i];
     html += `<button class="check ${on ? "done" : ""}" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box">${on ? "✓" : ""}</span></button>`;
   });
   html += `<h3>De vez en cuando</h3><table class="t">${COMPRAS.deVezEnCuando.map((x) => `<tr><td>${esc(x[0])}<div class="muted small">${esc(x[1])}</div></td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
@@ -494,8 +502,8 @@ ROUTES.compras = (v) => {
   html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
   v.innerHTML = html;
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "compras/" + b.dataset.sem; }));
-  $$("[data-c]", v).forEach((b) => b.addEventListener("click", () => { S.compras.hechos[b.dataset.c] = !S.compras.hechos[b.dataset.c]; save(); keepScroll(render); }));
-  $("#reset-c", v).addEventListener("click", () => { S.compras.hechos = {}; save(); render(); });
+  $$("[data-c]", v).forEach((b) => b.addEventListener("click", () => { HC[b.dataset.c] = !HC[b.dataset.c]; save(); keepScroll(render); }));
+  $("#reset-c", v).addEventListener("click", () => { Object.keys(HC).forEach((x) => delete HC[x]); save(); render(); });
 };
 
 // ================================================================ PREPARACIÓN
@@ -505,18 +513,18 @@ ROUTES.prep = (v) => {
   const sel = h != null ? Number(h) : (dow === 0 ? semanaMenu(addDays(k, 1)) : semanaMenu(k));
   const W = semanaAjustada(sel);
   const wk = `${isoWeek(addDays(k, 1))}#${sel}`;
-  if (S.domingo.semana !== wk) S.domingo = { semana: wk, hechos: {} };
+  const HD = marcas("domingo", wk); save();
   let html = `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="banner info">${esc(W.nombre)}. Aquí no hay recetas: solo qué hacer y en cuántas porciones. Pesa en crudo.</div>`;
   html += `<div class="card"><h2>📅 Domingo (después de la compra, ~40 min)</h2>`;
-  PREP.domingo.forEach((p, i) => { const on = S.domingo.hechos[i]; html += `<button class="check ${on ? "done" : ""}" data-p="${i}"><span class="time">${i + 1}</span><span class="ttl">${esc(prepTexto(p, W))}</span><span class="box">${on ? "✓" : ""}</span></button>`; });
+  PREP.domingo.forEach((p, i) => { const on = HD[i]; html += `<button class="check ${on ? "done" : ""}" data-p="${i}"><span class="time">${i + 1}</span><span class="ttl">${esc(prepTexto(p, W))}</span><span class="box">${on ? "✓" : ""}</span></button>`; });
   html += `</div>`;
   html += `<div class="card"><h2>🌙 Cada noche, después del gym (~20 min)</h2><p class="muted small" style="margin-top:0">Haces la cena de hoy y dejas listo todo lo de mañana.</p>${PREP.noche.map(([t, pasos]) => `<h3>${esc(t)}</h3><ul style="padding-left:20px;margin:0 0 6px">${pasos.map((x) => `<li style="margin-bottom:6px">${esc(prepTexto(x, W))}</li>`).join("")}</ul>`).join("")}</div>`;
   html += `<div class="card"><h2>🧂 Sabor sin calorías</h2><p class="muted small" style="margin-top:0">Ideas para que la comida sepa bien sin sumar calorías.</p>${PREP.sabor.map((x) => `<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}</div>`;
   html += `<div class="card"><h2>☀️ Por la mañana (2 min)</h2><p>${esc(PREP.manana)}</p><h2>🕒 Almuerzo</h2><p>${esc(PREP.almuerzo)}</p></div>`;
   v.innerHTML = html;
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "prep/" + b.dataset.sem; }));
-  $$("[data-p]", v).forEach((b) => b.addEventListener("click", () => { S.domingo.hechos[b.dataset.p] = !S.domingo.hechos[b.dataset.p]; save(); keepScroll(render); }));
+  $$("[data-p]", v).forEach((b) => b.addEventListener("click", () => { HD[b.dataset.p] = !HD[b.dataset.p]; save(); keepScroll(render); }));
 };
 
 // ================================================================ PROGRESO
