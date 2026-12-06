@@ -89,13 +89,14 @@ function racha() {
 
 // ---------------------------------------------------------------- peso
 function pesosOrdenados() { return Object.entries(S.pesos).sort((a, b) => a[0].localeCompare(b[0])); }
-function promedio(desde, hasta) { // inclusive keys
+function promedio(desde, hasta, minDesde) { // inclusive keys
+  if (minDesde && desde < minDesde) desde = minDesde;
   const v = Object.entries(S.pesos).filter(([k]) => k >= desde && k <= hasta).map(([, w]) => w);
   return v.length ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null;
 }
-function promSemanas() {
+function promSemanas(minDesde) {
   const t = today();
-  return { esta: promedio(addDays(t, -6), t), pasada: promedio(addDays(t, -13), addDays(t, -7)), hace2: promedio(addDays(t, -20), addDays(t, -14)) };
+  return { esta: promedio(addDays(t, -6), t, minDesde), pasada: promedio(addDays(t, -13), addDays(t, -7), minDesde), hace2: promedio(addDays(t, -20), addDays(t, -14), minDesde) };
 }
 
 // ---------------------------------------------------------------- gym helpers
@@ -240,6 +241,7 @@ ROUTES.hoy = (v) => {
   if (!planEmpezo(k)) html += `<div class="banner info">Tu plan empieza el <b>${fmtLargo(PLAN.inicio).toLowerCase()}</b> con Torso A. Puedes ir probando la app.</div>`;
   if (dow === 0) html += `<div class="banner">Hoy es domingo: toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a></div>`;
   if (dow === 0 && !S.medidas.some((m) => daysBetween(m.fecha, k) < 6)) html += `<div class="banner">Mide cintura y cuello hoy. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a></div>`;
+  if (planEmpezo(k) && daysBetween(PLAN.inicio, k) >= 7 && (!S.ultimaCopia || daysBetween(S.ultimaCopia, k) >= 30)) html += `<div class="banner">Guarda una copia de tus datos (1 minuto). Si el teléfono se borra o lo cambias, no pierdes nada. <a href="#ajustes" style="color:inherit;font-weight:700">Hacer copia</a></div>`;
   if (planEmpezo(k) && fotosPendientes()) html += `<div class="banner">Toca la foto de progreso del mes. <a href="#progreso" style="color:inherit;font-weight:700">Hacerla</a></div>`;
 
   html += `<div class="card"><div class="ring-wrap">${ringSVG(p.pct, pct + "%", "de hoy")}
@@ -474,7 +476,9 @@ ROUTES.compras = (v) => {
   let html = `<div class="seg">${COMPRAS.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === def ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>🛒 Lista para la ${esc(MENU.semanas[sel].nombre.split(":")[0].toLowerCase())}</h2><div class="muted small">${esc(MENU.semanas[sel].nombre.split(": ")[1] || "")}<br>${esc(COMPRAS.tienda)} · unos ${esc(L.costo)} · cubre los 7 días exactos${sel === def ? " · • = la que te toca comprar ahora" : ""}</div>
     <div class="bar" style="margin:10px 0"><i style="width:${(hechos / L.items.length) * 100}%"></i></div><div class="muted small" style="margin-bottom:8px">${hechos} de ${L.items.length} en el carrito</div>`;
-  L.items.forEach((it, i) => {
+  L.items.forEach((it0, i) => {
+    let it = it0;
+    if (it0[0] === "Arroz blanco" && arrozG() !== 100) { const g = arrozG() * 7, n = Math.ceil(g / 907); it = [it0[0], n > 1 ? `${n} bolsas de 2 lb` : it0[1], `${g} g para 7 almuerzos`, it0[3]]; }
     const on = S.compras.hechos[i];
     html += `<button class="check ${on ? "done" : ""}" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box">${on ? "✓" : ""}</span></button>`;
   });
@@ -608,7 +612,8 @@ function chartPeso(ps) {
 
 // ================================================================ REVISIÓN SEMANAL
 ROUTES.revision = (v) => {
-  const k = today(); const w = promSemanas(); const st = S.settings;
+  // La semana 1 no cuenta: al empezar, el peso baja rápido por agua y glucógeno, no por grasa.
+  const k = today(); const w = promSemanas(addDays(PLAN.inicio, 7)); const st = S.settings;
   const ultAj = st.ajustes[st.ajustes.length - 1];
   const diasDesdeAj = daysBetween(ultAj ? ultAj.fecha : PLAN.inicio, k);
   let ritmo = null, base = null;
@@ -626,7 +631,7 @@ ROUTES.revision = (v) => {
     if (b > a * 1.01) sube++; else if (b < a * 0.97) baja++;
   }));
   const fuerzaCae = baja > sube && baja >= 2;
-  let rec = { t: "Faltan datos", d: "Anota tu peso al menos 3 días por semana durante 2 semanas para que la app pueda recomendarte algo.", delta: 0, cls: "" };
+  let rec = { t: "Faltan datos", d: "Anota tu peso al menos 3 días por semana. La primera recomendación sale al terminar la semana 3: la semana 1 no cuenta, porque al empezar el peso baja rápido por agua, no por grasa.", delta: 0, cls: "" };
   if (ritmo != null) {
     if (ritmo > 1.5 || fuerzaCae) rec = { t: "Sube 150–200 kcal", d: fuerzaCae ? "La fuerza está bajando: necesitas más energía." : `Estás bajando ${fmtN(ritmo)} lb/semana: demasiado rápido, arriesgas músculo.`, delta: +150, cls: "warn" };
     else if (ritmo < 0.5 && !(dCint != null && dCint <= -0.25)) rec = { t: "Baja 150–200 kcal", d: `Bajas ${fmtN(ritmo)} lb/semana y la cintura no baja.`, delta: -150, cls: "warn" };
@@ -700,6 +705,7 @@ ROUTES.ajustes = (v) => {
     save(); toast("Guardado");
   });
   $("#exp", v).addEventListener("click", async () => {
+    S.ultimaCopia = today(); save();
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
     const name = `mi-fitness-${today()}.json`;
     const file = new File([blob], name, { type: "application/json" });
