@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.3.3";
+const APP_VERSION = "1.3.4";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -135,6 +135,7 @@ function semana(nombre, carbCena, merienda) {
 const MENU = {
   mes: 1,
   titulo: "Mes 1",
+  inicio: "2026-12-07",     // lunes en que empieza este menú (cámbialo con cada menú nuevo)
   desde: "2026-12-07",
   proximoCambio: "inicios de enero 2027",
   semanas: [

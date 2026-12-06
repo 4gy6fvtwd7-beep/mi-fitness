@@ -55,7 +55,10 @@ const semanaPlan = (k = today()) => Math.floor(daysBetween(PLAN.inicio, k) / 7) 
 const planEmpezo = (k = today()) => k >= PLAN.inicio;
 const isoWeek = (k) => { const d = parseKey(k); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return keyOf(d); }; // lunes de esa semana
 // Semana del menú (1–4) que toca en una fecha. Antes de empezar, la semana 1.
-const semanaMenu = (k = today()) => (planEmpezo(k) ? (semanaPlan(k) - 1) % MENU.semanas.length : 0);
+const menuInicio = () => MENU.inicio || PLAN.inicio;
+const semanaMenu = (k = today()) => (k >= menuInicio() ? Math.floor(daysBetween(menuInicio(), k) / 7) % MENU.semanas.length : 0);
+// Días que quedan del menú actual (negativo = ya terminó)
+const diasMenu = (k = today()) => MENU.semanas.length * 7 - daysBetween(menuInicio(), k);
 const ETIQUETA = ["Desayuno", "Merienda", "Almuerzo", "Cena"];
 // Si cambias las calorías en la Revisión semanal, el arroz del almuerzo se ajusta solo (3,65 kcal por gramo crudo).
 const arrozG = () => Math.max(40, Math.min(200, Math.round((100 + (S.settings.kcal - PLAN.kcal) / 3.65) / 5) * 5));
@@ -242,6 +245,9 @@ ROUTES.hoy = (v) => {
   if (dow === 0) html += `<div class="banner">Hoy es domingo: toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a></div>`;
   if (dow === 0 && !S.medidas.some((m) => daysBetween(m.fecha, k) < 6)) html += `<div class="banner">Mide cintura y cuello hoy. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a></div>`;
   if (planEmpezo(k) && daysBetween(PLAN.inicio, k) >= 7 && (!S.ultimaCopia || daysBetween(S.ultimaCopia, k) >= 30)) html += `<div class="banner">Guarda una copia de tus datos (1 minuto). Si el teléfono se borra o lo cambias, no pierdes nada. <a href="#ajustes" style="color:inherit;font-weight:700">Hacer copia</a></div>`;
+  { const q = diasMenu(k);
+    if (k >= menuInicio() && q <= 4 && q > 0) html += `<div class="banner">🗓️ ${q === 1 ? "Queda 1 día" : `Quedan ${q} días`} del menú de este mes. Pídeme el menú nuevo en el proyecto para tenerlo antes de la próxima compra.</div>`;
+    else if (k >= menuInicio() && q <= 0) html += `<div class="banner">🗓️ El menú de este mes ya terminó. Pide el nuevo en el proyecto. Mientras tanto, la app repite desde la semana 1.</div>`; }
   if (planEmpezo(k) && fotosPendientes()) html += `<div class="banner">Toca la foto de progreso del mes. <a href="#progreso" style="color:inherit;font-weight:700">Hacerla</a></div>`;
 
   html += `<div class="card"><div class="ring-wrap">${ringSVG(p.pct, pct + "%", "de hoy")}
