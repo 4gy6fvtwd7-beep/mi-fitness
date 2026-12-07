@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.3.6";
+const APP_VERSION = "1.3.7";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -169,20 +169,22 @@ const MENU = {
 const PREP = {
   domingo: [
     "Reparte la carne cruda en 14 bolsitas de 200 g: 7 de pechuga (escribe \"P\") y 7 de cerdo (escribe \"C\").",
-    "2 bolsitas a la nevera: 1 de cerdo (tu cena de esta noche) y 1 de pechuga (el almuerzo del lunes). Las cocinas esta noche.",
-    "Las otras 12 bolsitas, al congelador.",
-    "A partir de ahí, cada noche pasas del congelador a la nevera las 2 bolsitas del día siguiente (1 P y 1 C). Te lo recuerda \"Cada noche\".",
+    "1 P la cocinas esta noche: es el almuerzo del lunes.",
+    "2 bolsitas a la nevera, crudas y sin congelar: 1 C (cena del lunes) y 1 P (almuerzo del martes).",
+    "Las otras 11 al congelador: 5 P y 6 C.",
+    "Cena de hoy: el cerdo que pasaste a la nevera el sábado (es el último de la semana pasada). Esta primera semana no tienes, así que cena otra cosa.",
     "Esta noche hierve 9 huevos: los desayunos de lunes, martes y miércoles. El miércoles por la noche hierves otros 12 (jueves a domingo). Guárdalos con cáscara en la nevera.",
-    "Después haz lo de \"Cada noche\".",
+    "Después haz los pasos 2 a 4 de \"Cada noche\" (arroz, táper, ensalada y merienda del lunes). Hoy no sacas nada del congelador.",
   ],
   // Cada noche: [título, [pasos]]
   noche: [
-    ["1. Saca del congelador", [
-      "1 bolsa de pechuga y 1 de cerdo, a la nevera: son para cocinar mañana por la noche. (El sábado no hace falta.)",
+    ["1. Del congelador a la nevera", [
+      "2 bolsitas: 1 C (la cena de mañana) y 1 P (el almuerzo de pasado mañana). Así cada bolsita pasa un día entero descongelándose en la nevera.",
+      "Sábado: saca solo 1 C (la cena del domingo). La pechuga del lunes sale de la compra del domingo.",
     ]],
     ["2. Cocina todo a la vez (~20 min)", [
       "Arroz: {ARROZ} g crudo. Es para el almuerzo de mañana.",
-      "Sartén con aceite en spray: 1 bolsa de cerdo (200 g, tu cena) y 1 bolsa de pechuga (200 g, el almuerzo de mañana).",
+      "Sartén con aceite en spray: las 2 bolsitas que ya están descongeladas en la nevera: 1 C (200 g, tu cena) y 1 P (200 g, el almuerzo de mañana).",
       "Microondas: 350 g de {C} y 150 g de vegetales congelados. Son para tu cena.",
       "Solo domingo y miércoles: hierve los huevos (domingo 9, miércoles 12).",
     ]],
