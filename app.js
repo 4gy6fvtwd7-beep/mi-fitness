@@ -602,7 +602,7 @@ ROUTES.compras = (v) => {
   const resueltos = items.filter((it) => HC[it[0]]);
   const nombreSem = MENU.semanas[sel].nombre.split(":")[0].toLowerCase();
   const sinPrecio = resueltos.filter((it) => HC[it[0]] !== "no" && !gasto(HC[it[0]]));
-  const avisoSin = sinPrecio.length ? `<div class="banner warn" style="margin:8px 0">⚠️ ${sinPrecio.length === 1 ? "1 artículo está marcado" : `${sinPrecio.length} artículos están marcados`} como comprado sin precio (${sinPrecio.map((it) => esc(it[0].split(" (")[0])).join(", ")}). No cuentan en el total. Ábrelos en <b>Resueltos</b> y toca <b>Poner precio</b>.</div>` : "";
+  const avisoSin = "";
 
   let html = `<div class="seg">${COMPRAS.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === def ? " •" : ""}</button>`).join("")}</div>`;
   if (!pend.length) {
@@ -639,7 +639,7 @@ ROUTES.compras = (v) => {
   const extrasSem = deSemana.filter((g) => COMPRAS.extras.some((x) => x[0] === g.n));
   if (extrasSem.length) html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">📁 Comprado esta semana (${extrasSem.length}) · deshacer</summary><table class="t">${extrasSem.map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}</div></td><td class="r"><button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button></td></tr>`).join("")}</table></details>`;
   html += `</details>`;
-  html += `<button class="btn sec" id="otra">➕ Agregar otra compra (fuera de la lista o impuestos)</button>`;
+  html += `<button class="btn sec small" id="otra" style="width:100%">➕ Agregar otra compra</button>`;
   html += `<button class="btn" onclick="go('gastos')">🧾 Recibos y gastos</button>`;
   html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
   v.innerHTML = html;
@@ -954,6 +954,13 @@ ROUTES.ajustes = (v) => {
 
 // ---------------------------------------------------------------- arranque
 window.go = go; window.closeModal = closeModal;
+// Corrección de una sola vez: la compra del 6 de diciembre de 2026 sumó $205 en total.
+if (!S.fix205) {
+  const sem = S.gastos.filter((g) => semCompra(g.f) === "2026-12-07");
+  const tot = sem.reduce((a, g) => a + g.p, 0);
+  if (tot > 0 && tot < 205) S.gastos.push({ id: Date.now(), f: "2026-12-06", n: "Otros / impuestos", p: Math.round((205 - tot) * 100) / 100, t: "BJ's" });
+  if (tot > 0) { S.fix205 = true; save(); }
+}
 render();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
