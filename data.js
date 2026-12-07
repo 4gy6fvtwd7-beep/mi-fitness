@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.4.2";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -172,6 +172,7 @@ const PREP = {
     "1 P la cocinas esta noche, junto con la {C}: son el almuerzo del lunes.",
     "2 bolsitas a la nevera, crudas y sin congelar: 1 C (cena del lunes) y 1 P (almuerzo del martes).",
     "Las otras 11 al congelador: 5 P y 6 C.",
+    "Arroz: pesa 7 porciones de {ARROZ} g crudo (≈{ARROZC} g cocido) y guárdalas en 7 bolsitas zip o taperitos, en la despensa. Cada noche vacías una en la olla sin pesar nada.",
     "Cena de hoy: el cerdo que pasaste a la nevera el sábado (es el último de la semana pasada). Esta primera semana no tienes, así que cena otra cosa.",
     "Esta noche hierve 9 huevos: los desayunos de lunes, martes y miércoles. El miércoles por la noche hierves otros 12 (jueves a domingo). Guárdalos con cáscara en la nevera.",
     "Después haz los pasos 2 a 4 de \"Cada noche\" (tu cena, el táper, la ensalada y la merienda del lunes). Hoy no sacas nada del congelador. Esta primera semana, como cenas otra cosa, cocina solo la pechuga y la {C} del táper.",
@@ -183,7 +184,7 @@ const PREP = {
       "Sábado: saca solo 1 C (la cena del domingo). La pechuga del lunes sale de la compra del domingo.",
     ]],
     ["2. Cocina todo a la vez (~20 min)", [
-      "Arroz: {ARROZ} g crudo. Es para tu cena de hoy.",
+      "Arroz: 1 porción ya pesada del domingo ({ARROZ} g crudo, ≈{ARROZC} g cocido). Es para tu cena de hoy.",
       "Sartén con aceite en spray: las 2 bolsitas que ya están descongeladas en la nevera: 1 C (200 g, tu cena) y 1 P (200 g, el almuerzo de mañana).",
       "Microondas: 350 g de {C} (el almuerzo de mañana) y 150 g de vegetales congelados (tu cena).",
       "Solo domingo y miércoles: hierve los huevos (domingo 9, miércoles 12).",
@@ -247,7 +248,8 @@ const COMPRAS = {
   ],
 };
 function prepTexto(t, w) {
-  return t.replace("{C}", w.carbCena).replace("{ARROZ}", typeof arrozG === "function" ? arrozG() : 100)
+  const g = typeof arrozG === "function" ? arrozG() : 100;
+  return t.replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
     .replace("{MERIENDA}", w.merienda === "atun" ? "1 lata de atún escurrido y 15 g de mayonesa light" : "1 lata de sardinas");
 }
 
