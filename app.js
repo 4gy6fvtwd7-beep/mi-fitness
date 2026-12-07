@@ -252,6 +252,7 @@ ROUTES.hoy = (v) => {
   if (!S.settings.alturaCm || !S.settings.pesoMeta) html += `<div class="banner info">Primero configura tu altura y tu peso meta para calcular la grasa y la línea hacia la meta. <a href="#ajustes" style="color:inherit;font-weight:700">Ir a Ajustes</a></div>`;
   if (!planEmpezo(k)) html += `<div class="banner info">Tu plan empieza el <b>${fmtLargo(PLAN.inicio).toLowerCase()}</b> con Torso A. Puedes ir probando la app.</div>`;
   if (dow === 0) html += `<div class="banner">Hoy es domingo: toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a></div>`;
+  if (dow === 0 || dow === 3) html += `<div class="banner">🥚 Esta noche hierve <b>${dow === 0 ? "9 huevos" : "12 huevos"}</b>: los desayunos de ${dow === 0 ? "lunes a miércoles" : "jueves a domingo"}. Guárdalos con cáscara en la nevera.</div>`;
   if (dow === 0 && !S.medidas.some((m) => daysBetween(m.fecha, k) < 6)) html += `<div class="banner">Mide cintura y cuello hoy. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a></div>`;
   if (planEmpezo(k) && daysBetween(PLAN.inicio, k) >= 7 && (!S.ultimaCopia || daysBetween(S.ultimaCopia, k) >= 30)) html += `<div class="banner">Guarda una copia de tus datos (1 minuto). Si el teléfono se borra o lo cambias, no pierdes nada. <a href="#ajustes" style="color:inherit;font-weight:700">Hacer copia</a></div>`;
   { const q = diasMenu(k);

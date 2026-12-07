@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.3.5";
+const APP_VERSION = "1.3.6";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -168,9 +168,11 @@ const MENU = {
 // {P} = la proteína de la semana, {C} = papa o boniato, {M} = merienda
 const PREP = {
   domingo: [
-    "Separa la carne en bolsas de 200 g crudos: 7 de pechuga (almuerzos) y 7 de cerdo (cenas). Escribe en cada bolsa \"P\" o \"C\".",
-    "Deja 2 bolsas en la nevera (1 de cerdo y 1 de pechuga): son las que cocinas esta noche. Congela las otras 12.",
-    "Hierve 21 huevos (los desayunos de la semana) y guárdalos en la nevera con cáscara. Duran 7 días.",
+    "Reparte la carne cruda en 14 bolsitas de 200 g: 7 de pechuga (escribe \"P\") y 7 de cerdo (escribe \"C\").",
+    "2 bolsitas a la nevera: 1 de cerdo (tu cena de esta noche) y 1 de pechuga (el almuerzo del lunes). Las cocinas esta noche.",
+    "Las otras 12 bolsitas, al congelador.",
+    "A partir de ahí, cada noche pasas del congelador a la nevera las 2 bolsitas del día siguiente (1 P y 1 C). Te lo recuerda \"Cada noche\".",
+    "Esta noche hierve 9 huevos: los desayunos de lunes, martes y miércoles. El miércoles por la noche hierves otros 12 (jueves a domingo). Guárdalos con cáscara en la nevera.",
     "Después haz lo de \"Cada noche\".",
   ],
   // Cada noche: [título, [pasos]]
@@ -182,6 +184,7 @@ const PREP = {
       "Arroz: {ARROZ} g crudo. Es para el almuerzo de mañana.",
       "Sartén con aceite en spray: 1 bolsa de cerdo (200 g, tu cena) y 1 bolsa de pechuga (200 g, el almuerzo de mañana).",
       "Microondas: 350 g de {C} y 150 g de vegetales congelados. Son para tu cena.",
+      "Solo domingo y miércoles: hierve los huevos (domingo 9, miércoles 12).",
     ]],
     ["3. Tu cena de ahora", [
       "El cerdo + la {C} + los vegetales, con 10 g de aceite de oliva en crudo por encima.",
