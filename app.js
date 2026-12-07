@@ -113,6 +113,15 @@ function pedirPrecio(nombre, onDone) {
     onDone(g);
   });
 }
+function agregarOtra(onDone) {
+  const usados = [...new Set(S.gastos.map((g) => g.n))].sort((a, b) => a.localeCompare(b, "es"));
+  modal(`<h2>Agregar otra compra</h2><p class="muted small" style="margin-top:0">Para lo que compraste y no está en la lista, o para los impuestos del recibo.</p>
+    <label class="f">¿Qué compraste?</label><input id="on" type="text" list="on-list" placeholder="Ej.: coliflor, impuestos, bolsas…">
+    <datalist id="on-list">${["Impuestos del recibo", ...usados].map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    <button class="btn" id="on-ok" style="margin-top:12px">Siguiente</button><button class="btn sec" onclick="closeModal()">Cancelar</button>`);
+  setTimeout(() => $("#on").focus(), 50);
+  $("#on-ok").addEventListener("click", () => { const n = $("#on").value.trim(); if (!n) return toast("Escribe qué compraste"); pedirPrecio(n, onDone); });
+}
 function borrarGasto(id) {
   S.gastos = S.gastos.filter((g) => g.id !== id);
   Object.values(S.compras || {}).forEach((hc) => { if (hc && typeof hc === "object") Object.keys(hc).forEach((k) => { if (hc[k] === id) delete hc[k]; }); });
@@ -592,15 +601,17 @@ ROUTES.compras = (v) => {
   const pend = items.filter((it) => !HC[it[0]]);
   const resueltos = items.filter((it) => HC[it[0]]);
   const nombreSem = MENU.semanas[sel].nombre.split(":")[0].toLowerCase();
+  const sinPrecio = resueltos.filter((it) => HC[it[0]] !== "no" && !gasto(HC[it[0]]));
+  const avisoSin = sinPrecio.length ? `<div class="banner warn" style="margin:8px 0">⚠️ ${sinPrecio.length === 1 ? "1 artículo está marcado" : `${sinPrecio.length} artículos están marcados`} como comprado sin precio (${sinPrecio.map((it) => esc(it[0].split(" (")[0])).join(", ")}). No cuentan en el total. Ábrelos en <b>Resueltos</b> y toca <b>Poner precio</b>.</div>` : "";
 
   let html = `<div class="seg">${COMPRAS.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === def ? " •" : ""}</button>`).join("")}</div>`;
   if (!pend.length) {
-    html += `<div class="card"><h2>✅ Compra de la ${esc(nombreSem)} cerrada</h2><p>Gastaste <b>${dinero(totalSem)}</b> esta semana. El recibo quedó guardado en <b>Recibos y gastos</b>.</p>`;
+    html += `<div class="card"><h2>✅ Compra de la ${esc(nombreSem)} cerrada</h2><p>Gastaste <b>${dinero(totalSem)}</b> esta semana. El recibo quedó guardado en <b>Recibos y gastos</b>.</p>${avisoSin}`;
   } else {
     html += `<div class="card"><h2>🛒 Lista para la ${esc(nombreSem)}</h2><div class="muted small">${esc(MENU.semanas[sel].nombre.split(": ")[1] || "")}<br>${esc(COMPRAS.tienda)} · unos ${esc(L.costo)} · cubre los 7 días exactos${sel === def ? " · • = la que te toca comprar ahora" : ""}</div>
     <div class="bar" style="margin:10px 0"><i style="width:${(resueltos.length / items.length) * 100}%"></i></div>
     <div class="row between" style="margin-bottom:8px"><span class="muted small">Faltan ${pend.length} de ${items.length}</span><span class="small"><b>Gastado esta semana: ${dinero(totalSem)}</b></span></div>
-    <p class="muted small" style="margin:0 0 8px">Toca lo que ya compraste: te pide el precio y la tienda, y se quita de la lista. Si algo no lo vas a comprar, toca <b>No lo compraré</b>. Cuando no quede nada, la semana se cierra y solo queda el recibo.</p>`;
+    ${avisoSin}<p class="muted small" style="margin:0 0 8px">Toca lo que ya compraste: te pide el precio y la tienda, y se quita de la lista. Si algo no lo vas a comprar, toca <b>No lo compraré</b>. Cuando no quede nada, la semana se cierra y solo queda el recibo.</p>`;
     items.forEach((it, i) => {
       if (HC[it[0]]) return;
       html += `<div class="item-row"><button class="check" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box"></span></button><button class="skip" data-skip="${i}">No lo compraré</button></div>`;
@@ -628,6 +639,7 @@ ROUTES.compras = (v) => {
   const extrasSem = deSemana.filter((g) => COMPRAS.extras.some((x) => x[0] === g.n));
   if (extrasSem.length) html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">📁 Comprado esta semana (${extrasSem.length}) · deshacer</summary><table class="t">${extrasSem.map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}</div></td><td class="r"><button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button></td></tr>`).join("")}</table></details>`;
   html += `</details>`;
+  html += `<button class="btn sec" id="otra">➕ Agregar otra compra (fuera de la lista o impuestos)</button>`;
   html += `<button class="btn" onclick="go('gastos')">🧾 Recibos y gastos</button>`;
   html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
   v.innerHTML = html;
@@ -637,6 +649,7 @@ ROUTES.compras = (v) => {
     const it = items[Number(b.dataset.c)];
     registrarCompra(it[0], [it[1], it[2]].filter(Boolean).join(" · "), (g) => { HC[it[0]] = g.id; save(); keepScroll(render); });
   }));
+  $("#otra", v).addEventListener("click", () => agregarOtra(() => keepScroll(render)));
   $$("[data-skip]", v).forEach((b) => b.addEventListener("click", () => {
     const it = items[Number(b.dataset.skip)];
     HC[it[0]] = "no"; save(); toast(`${it[0].split(" (")[0]}: no lo compras esta semana`); keepScroll(render);
@@ -666,7 +679,8 @@ ROUTES.gastos = (v) => {
     <div><div class="muted small">Esta semana</div><div class="stat">${dinero(sum(porSem[actual] || []))}</div></div>
     <div><div class="muted small">Este mes</div><div class="stat">${dinero(sum(G.filter((g) => g.f.startsWith(mes))))}</div></div>
     <div><div class="muted small">Promedio/semana</div><div class="stat">${dinero(sum(G) / semanas.length)}</div></div></div>
-    <p class="muted small" style="margin-bottom:0">La compra del domingo cuenta para la semana que empieza el lunes. Incluye despensa y suplementos.</p></div>`;
+    <p class="muted small" style="margin-bottom:0">Suma todo lo que registraste: lista, despensa, suplementos y compras agregadas a mano. Lo marcado sin precio no cuenta. La compra del domingo cuenta para la semana que empieza el lunes.</p>
+    <button class="btn sec" id="otra-g">➕ Agregar otra compra</button></div>`;
 
   // Ranking general: en cuántos alimentos es la más barata cada tienda (solo alimentos comprados en 2 o más tiendas)
   const porAl = {}; G.forEach((g) => (porAl[g.n] ||= []).push(g));
@@ -702,6 +716,7 @@ ROUTES.gastos = (v) => {
   html += `</details>`;
   v.innerHTML = html;
   $$("[data-del]", v).forEach((b) => b.addEventListener("click", () => { if (!confirmInline(b, "Toca otra vez para borrar esta compra")) return; borrarGasto(Number(b.dataset.del)); keepScroll(render); }));
+  $("#otra-g", v).addEventListener("click", () => agregarOtra(() => keepScroll(render)));
 };
 
 // ================================================================ PREPARACIÓN
