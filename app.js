@@ -152,10 +152,10 @@ const semanaMenu = (k = today()) => (k >= menuInicio() ? Math.floor(daysBetween(
 const diasMenu = (k = today()) => MENU.semanas.length * 7 - daysBetween(menuInicio(), k);
 const ETIQUETA = ["Desayuno", "Merienda", "Almuerzo", "Cena"];
 // Si cambias las calorías en la Revisión semanal, el arroz de la cena se ajusta solo (3,65 kcal por gramo crudo).
-const arrozG = () => Math.max(40, Math.min(200, Math.round((100 + (S.settings.kcal - PLAN.kcal) / 3.65) / 5) * 5));
+const arrozG = () => Math.max(40, Math.min(200, Math.round((ARROZ_BASE + (S.settings.kcal - PLAN.kcal) / 3.65) / 5) * 5));
 function semanaAjustada(i) {
   const W = MENU.semanas[i], g = arrozG();
-  if (g === 100) return W;
+  if (g === ARROZ_BASE) return W;
   const comidas = W.comidas.map((c) => ({ ...c, items: c.items.map((it) => it === A.arroz ? ["Arroz blanco (peso crudo)", `${g} g crudo (≈${g * 3} g cocido)`, Math.round(g * 3.65), Math.round(g * 0.07)] : it) }));
   return { ...W, comidas };
 }
@@ -591,7 +591,7 @@ ROUTES.compras = (v) => {
   Object.keys(HC).forEach((k) => { if (/^\d+$/.test(k)) { const it = L.items[Number(k)]; if (it && HC[k] && !HC[it[0]]) HC[it[0]] = HC[k] === true ? "sin" : HC[k]; delete HC[k]; } });
   save();
   const items = L.items.map((it0) => {
-    if (it0[0] === "Arroz blanco" && arrozG() !== 100) { const g = arrozG() * 7, n = Math.ceil(g / 907); return [it0[0], n > 1 ? `${n} bolsas de 2 lb` : it0[1], `${g} g para 7 cenas`, it0[3]]; }
+    if (it0[0] === "Arroz blanco" && arrozG() !== ARROZ_BASE) { const g = arrozG() * 7, n = Math.ceil(g / 907); return [it0[0], n > 1 ? `${n} bolsas de 2 lb` : it0[1], `${g} g para 7 cenas`, it0[3]]; }
     return it0;
   });
   const gasto = (id) => S.gastos.find((g) => g.id === id);
@@ -954,6 +954,14 @@ ROUTES.ajustes = (v) => {
 
 // ---------------------------------------------------------------- arranque
 window.go = go; window.closeModal = closeModal;
+// Nombres de la lista que cambiaron (v1.6.0): conservar lo ya marcado y los precios.
+{
+  const REN = { "Pan de molde": COMPRAS.semanas[0].items.find((x) => /^Pan /.test(x[0]))[0], "Vegetales mixtos congelados": COMPRAS.semanas[0].items.find((x) => /^Vegetales/.test(x[0]))[0] };
+  let cambio = false;
+  Object.values(S.compras || {}).forEach((hc) => { if (hc && typeof hc === "object") Object.entries(REN).forEach(([a, b]) => { if (a in hc) { if (!hc[b]) hc[b] = hc[a]; delete hc[a]; cambio = true; } }); });
+  S.gastos.forEach((g) => { if (REN[g.n]) { g.n = REN[g.n]; cambio = true; } });
+  if (cambio) save();
+}
 // Corrección de una sola vez: la compra del 6 de diciembre de 2026 sumó $205 en total.
 if (!S.fix205) {
   const sem = S.gastos.filter((g) => semCompra(g.f) === "2026-12-07");
