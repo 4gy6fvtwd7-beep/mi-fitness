@@ -61,6 +61,27 @@ const TIENDAS = ["BJ's", "Presidente", "Walmart", "Aldi", "Sedano's", "Publix"];
 const dinero = (n) => "$" + Number(n).toLocaleString("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // La compra del domingo cuenta para la semana que empieza el lunes siguiente.
 const semCompra = (f) => isoWeek(addDays(f, 1));
+const CATEGORIAS = [
+  ["Carnes y pescado", "🥩", /pechuga|pollo|cerdo|lomo|res\b|carne|atún|atun|sardina|pescado/i],
+  ["Huevos y lácteos", "🥚", /huevo|leche|queso|yogur/i],
+  ["Pan, arroz y granos", "🍞", /pan\b|pan |arroz|frijol|pasta|avena/i],
+  ["Frutas y vegetales", "🥦", /papa|boniato|guineo|plátano|platano|vegetal|repollo|tomate|limón|limon|coliflor|brócoli|brocoli|lechuga|cebolla|fruta/i],
+  ["Aceites", "🫒", /aceite/i],
+  ["Aliños y especias", "🧂", /aliño|especia|adobo|sazón|sal\b/i],
+  ["Despensa", "🥫", /mayonesa|splenda|stevia|café|cafe|azúcar|azucar/i],
+  ["Suplementos", "💊", /whey|creatina|proteína|proteina/i],
+];
+const categoriaDe = (n) => (CATEGORIAS.find((c) => c[2].test(n)) || ["Otros", "📦"]);
+// ¿Esa semana de compra (lunes) ya tiene su lista cerrada (todo comprado o descartado)?
+function semanaCerrada(w) {
+  return Object.entries(S.compras || {}).some(([ck, hc]) => ck.startsWith(w + "#") && hc && COMPRAS.semanas[Number(ck.split("#")[1])] && COMPRAS.semanas[Number(ck.split("#")[1])].items.every((it) => hc[it[0]]));
+}
+// Ranking de tiendas para un alimento: [[tienda, precio más bajo], ...] de más barata a más cara
+function rankingTiendas(arr) {
+  const t = {}; arr.forEach((g) => { if (!(g.t in t) || g.p < t[g.t]) t[g.t] = g.p; });
+  return Object.entries(t).sort((a, b) => a[1] - b[1]);
+}
+const MEDALLA = ["🥇", "🥈", "🥉"];
 function registrarCompra(nombre, detalle, onDone) {
   modal(`<h2>¿Seguro que ya lo compraste?</h2><p><b>${esc(nombre)}</b>${detalle ? `<br><span class="muted small">${esc(detalle)}</span>` : ""}</p>
     <button class="btn" id="rc-si">Sí, ya lo compré</button><button class="btn sec" id="rc-no">No, lo toqué sin querer</button>`);
@@ -278,7 +299,7 @@ $("#timer").addEventListener("click", (e) => {
 
 // ---------------------------------------------------------------- router
 const ROUTES = {};
-const TITLES = { hoy: "Mi día", gym: "Gym", comida: "Comida", progreso: "Progreso", mas: "Más", compras: "Compras", prep: "Preparación", revision: "Revisión semanal", aprende: "Aprende", ajustes: "Ajustes", historial: "Historial del gym", gastos: "Mis gastos" };
+const TITLES = { hoy: "Mi día", gym: "Gym", comida: "Comida", progreso: "Progreso", mas: "Más", compras: "Compras", prep: "Preparación", revision: "Revisión semanal", aprende: "Aprende", ajustes: "Ajustes", historial: "Historial del gym", gastos: "Recibos y gastos" };
 function go(r) { location.hash = r; }
 function render() {
   const r = (location.hash || "#hoy").slice(1).split("/")[0];
@@ -568,38 +589,46 @@ ROUTES.compras = (v) => {
   const semana = isoWeek(manana);
   const deSemana = S.gastos.filter((g) => semCompra(g.f) === semana);
   const totalSem = deSemana.reduce((a, g) => a + g.p, 0);
-  const pend = items.filter((it) => !HC[it[0]]), hechos = items.length - pend.length;
+  const pend = items.filter((it) => !HC[it[0]]);
+  const resueltos = items.filter((it) => HC[it[0]]);
+  const nombreSem = MENU.semanas[sel].nombre.split(":")[0].toLowerCase();
 
   let html = `<div class="seg">${COMPRAS.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === def ? " •" : ""}</button>`).join("")}</div>`;
-  html += `<div class="card"><h2>🛒 Lista para la ${esc(MENU.semanas[sel].nombre.split(":")[0].toLowerCase())}</h2><div class="muted small">${esc(MENU.semanas[sel].nombre.split(": ")[1] || "")}<br>${esc(COMPRAS.tienda)} · unos ${esc(L.costo)} · cubre los 7 días exactos${sel === def ? " · • = la que te toca comprar ahora" : ""}</div>
-    <div class="bar" style="margin:10px 0"><i style="width:${(hechos / items.length) * 100}%"></i></div>
-    <div class="row between" style="margin-bottom:8px"><span class="muted small">${hechos} de ${items.length} comprados</span><span class="small"><b>Gastado esta semana: ${dinero(totalSem)}</b></span></div>
-    <p class="muted small" style="margin:0 0 8px">Toca lo que ya compraste: te pide el precio y la tienda, y se quita de la lista.</p>`;
-  if (!pend.length) html += `<div class="banner info">✅ Ya tienes todo lo de esta semana.</div>`;
-  items.forEach((it, i) => {
-    if (HC[it[0]]) return;
-    html += `<button class="check" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box"></span></button>`;
-  });
-  const comprados = items.filter((it) => HC[it[0]]);
-  if (comprados.length) {
-    html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">✓ Ya comprado (${comprados.length}) · toca para ver o deshacer</summary><table class="t">${comprados.map((it) => {
-      const g = gasto(HC[it[0]]);
-      return `<tr><td>${esc(it[0])}<div class="muted small">${g ? `${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}` : "Sin precio"}</div></td><td class="r">${g ? `<button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button>` : `<button class="btn sec small" data-precio="${esc(it[0])}" style="margin:0">Poner precio</button><button class="btn sec small" data-quitar="${esc(it[0])}" style="margin:4px 0 0">Deshacer</button>`}</td></tr>`;
+  if (!pend.length) {
+    html += `<div class="card"><h2>✅ Compra de la ${esc(nombreSem)} cerrada</h2><p>Gastaste <b>${dinero(totalSem)}</b> esta semana. El recibo quedó guardado en <b>Recibos y gastos</b>.</p>`;
+  } else {
+    html += `<div class="card"><h2>🛒 Lista para la ${esc(nombreSem)}</h2><div class="muted small">${esc(MENU.semanas[sel].nombre.split(": ")[1] || "")}<br>${esc(COMPRAS.tienda)} · unos ${esc(L.costo)} · cubre los 7 días exactos${sel === def ? " · • = la que te toca comprar ahora" : ""}</div>
+    <div class="bar" style="margin:10px 0"><i style="width:${(resueltos.length / items.length) * 100}%"></i></div>
+    <div class="row between" style="margin-bottom:8px"><span class="muted small">Faltan ${pend.length} de ${items.length}</span><span class="small"><b>Gastado esta semana: ${dinero(totalSem)}</b></span></div>
+    <p class="muted small" style="margin:0 0 8px">Toca lo que ya compraste: te pide el precio y la tienda, y se quita de la lista. Si algo no lo vas a comprar, toca <b>No lo compraré</b>. Cuando no quede nada, la semana se cierra y solo queda el recibo.</p>`;
+    items.forEach((it, i) => {
+      if (HC[it[0]]) return;
+      html += `<div class="item-row"><button class="check" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box"></span></button><button class="skip" data-skip="${i}">No lo compraré</button></div>`;
+    });
+    html += `<div class="banner" style="margin-top:4px">🛢️ ${esc(COMPRAS.siempre)}</div>`;
+  }
+  if (resueltos.length) {
+    html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">📁 Resueltos (${resueltos.length}) · ver o deshacer</summary><table class="t">${resueltos.map((it) => {
+      const v0 = HC[it[0]], g = gasto(v0);
+      const det = g ? `${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}` : v0 === "no" ? "No lo compraste" : "Comprado, sin precio";
+      const btns = g ? `<button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button>`
+        : `${v0 === "no" ? "" : `<button class="btn sec small" data-precio="${esc(it[0])}" style="margin:0 0 4px">Poner precio</button>`}<button class="btn sec small" data-quitar="${esc(it[0])}" style="margin:0">Deshacer</button>`;
+      return `<tr><td>${esc(it[0])}<div class="muted small">${det}</div></td><td class="r">${btns}</td></tr>`;
     }).join("")}</table></details>`;
   }
-  html += `<div class="banner" style="margin-top:10px">🛢️ ${esc(COMPRAS.siempre)}</div></div>`;
+  html += `</div>`;
 
-  html += `<div class="card"><h2>🧂 Despensa y suplementos</h2><p class="muted small" style="margin-top:0">No son de cada semana: márcalos solo el día que los compres. Se quedan aquí para la próxima vez.</p>`;
+  html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🧂 Despensa y suplementos <span class="muted small">(toca para abrir)</span></summary><p class="muted small">No son de cada semana: márcalos solo el día que los compres. Se quedan aquí para la próxima vez.</p>`;
   COMPRAS.extras.forEach((x, j) => {
     const todas = S.gastos.filter((g) => g.n === x[0]);
     const ult = todas[todas.length - 1];
     const estaSemana = deSemana.some((g) => g.n === x[0]);
-    html += `<button class="check ${estaSemana ? "done" : ""}" data-x="${j}"><span class="ttl">${esc(x[0])}<span class="sub">${esc(x[1])}</span>${ult ? `<span class="sub" style="color:var(--text)">Última vez: ${fmtCorto(ult.f)} · ${dinero(ult.p)} en ${esc(ult.t)}</span>` : ""}</span><span class="muted small">${esc(x[2])}</span><span class="box">${estaSemana ? "✓" : ""}</span></button>`;
+    html += `<button class="check ${estaSemana ? "done" : ""}" data-x="${j}"><span class="ttl">${esc(x[0])}<span class="sub">${esc(x[1])}</span>${ult ? `<span class="sub" style="color:var(--text);text-decoration:none">Última vez: ${fmtCorto(ult.f)} · ${dinero(ult.p)} en ${esc(ult.t)}</span>` : ""}</span><span class="muted small">${esc(x[2])}</span><span class="box">${estaSemana ? "✓" : ""}</span></button>`;
   });
   const extrasSem = deSemana.filter((g) => COMPRAS.extras.some((x) => x[0] === g.n));
-  if (extrasSem.length) html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">Comprado esta semana (${extrasSem.length}) · deshacer</summary><table class="t">${extrasSem.map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}</div></td><td class="r"><button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button></td></tr>`).join("")}</table></details>`;
-  html += `</div>`;
-  html += `<button class="btn" onclick="go('gastos')">💰 Mis gastos y precios</button>`;
+  if (extrasSem.length) html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">📁 Comprado esta semana (${extrasSem.length}) · deshacer</summary><table class="t">${extrasSem.map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}</div></td><td class="r"><button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button></td></tr>`).join("")}</table></details>`;
+  html += `</details>`;
+  html += `<button class="btn" onclick="go('gastos')">🧾 Recibos y gastos</button>`;
   html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
   v.innerHTML = html;
 
@@ -607,6 +636,10 @@ ROUTES.compras = (v) => {
   $$("[data-c]", v).forEach((b) => b.addEventListener("click", () => {
     const it = items[Number(b.dataset.c)];
     registrarCompra(it[0], [it[1], it[2]].filter(Boolean).join(" · "), (g) => { HC[it[0]] = g.id; save(); keepScroll(render); });
+  }));
+  $$("[data-skip]", v).forEach((b) => b.addEventListener("click", () => {
+    const it = items[Number(b.dataset.skip)];
+    HC[it[0]] = "no"; save(); toast(`${it[0].split(" (")[0]}: no lo compras esta semana`); keepScroll(render);
   }));
   $$("[data-x]", v).forEach((b) => b.addEventListener("click", () => {
     const x = COMPRAS.extras[Number(b.dataset.x)];
@@ -620,33 +653,53 @@ ROUTES.compras = (v) => {
   $$("[data-quitar]", v).forEach((b) => b.addEventListener("click", () => { if (!confirmInline(b, "Toca otra vez para devolverlo a la lista")) return; delete HC[b.dataset.quitar]; save(); keepScroll(render); }));
 };
 
-// ================================================================ GASTOS
+// ================================================================ RECIBOS Y GASTOS
 ROUTES.gastos = (v) => {
   const G = S.gastos.slice().sort((a, b) => a.f.localeCompare(b.f) || a.id - b.id);
-  if (!G.length) { v.innerHTML = `<div class="card"><h2>💰 Mis gastos</h2><p>Aún no hay compras guardadas.</p><p class="muted small">En Compras, toca lo que vas comprando: la app te pide el precio y la tienda, y aquí verás cuánto gastas por semana y dónde sale más barato cada cosa.</p><button class="btn" onclick="go('compras')">Ir a Compras</button></div>`; return; }
+  if (!G.length) { v.innerHTML = `<div class="card"><h2>🧾 Recibos y gastos</h2><p>Aún no hay compras guardadas.</p><p class="muted small">En Compras, toca lo que vas comprando: la app te pide el precio y la tienda, y aquí verás tus recibos, cuánto gastas y qué tienda es más barata para cada cosa.</p><button class="btn" onclick="go('compras')">Ir a Compras</button></div>`; return; }
   const sum = (arr) => arr.reduce((a, g) => a + g.p, 0);
   const porSem = {}; G.forEach((g) => { const w = semCompra(g.f); (porSem[w] ||= []).push(g); });
   const semanas = Object.keys(porSem).sort().reverse();
   const actual = semCompra(today());
-  const max = Math.max(...semanas.map((w) => sum(porSem[w])));
   const mes = today().slice(0, 7);
-  const prom = sum(G) / semanas.length;
   let html = `<div class="card"><h2>💰 Resumen</h2><div class="grid3">
     <div><div class="muted small">Esta semana</div><div class="stat">${dinero(sum(porSem[actual] || []))}</div></div>
     <div><div class="muted small">Este mes</div><div class="stat">${dinero(sum(G.filter((g) => g.f.startsWith(mes))))}</div></div>
-    <div><div class="muted small">Promedio/semana</div><div class="stat">${dinero(prom)}</div></div></div>
+    <div><div class="muted small">Promedio/semana</div><div class="stat">${dinero(sum(G) / semanas.length)}</div></div></div>
     <p class="muted small" style="margin-bottom:0">La compra del domingo cuenta para la semana que empieza el lunes. Incluye despensa y suplementos.</p></div>`;
-  html += `<div class="card"><h2>📅 Por semana</h2>${semanas.slice(0, 12).map((w) => { const t = sum(porSem[w]); return `<div style="margin:8px 0"><div class="row between"><span>Semana del ${fmtCorto(w)}${w === actual ? " (esta)" : ""}</span><b>${dinero(t)}</b></div><div class="bar"><i style="width:${max ? (t / max) * 100 : 0}%"></i></div></div>`; }).join("")}</div>`;
+
+  // Ranking general: en cuántos alimentos es la más barata cada tienda (solo alimentos comprados en 2 o más tiendas)
   const porAl = {}; G.forEach((g) => (porAl[g.n] ||= []).push(g));
-  html += `<div class="card"><h2>🏷️ Dónde sale más barato</h2><p class="muted small" style="margin-top:0">Precio más bajo que has pagado por cada cosa y en qué tienda.</p><table class="t"><tr><th>Alimento</th><th class="r">Más barato</th><th class="r">Última vez</th></tr>${Object.keys(porAl).sort((a, b) => a.localeCompare(b, "es")).map((n) => {
-    const arr = porAl[n]; const best = arr.reduce((a, g) => (g.p < a.p ? g : a)); const last = arr[arr.length - 1];
-    const tiendas = {}; arr.forEach((g) => { if (!(g.t in tiendas) || g.p < tiendas[g.t]) tiendas[g.t] = g.p; });
-    const comp = Object.keys(tiendas).length > 1 ? `<div class="muted small">${Object.entries(tiendas).sort((a, b) => a[1] - b[1]).map(([t, p]) => `${esc(t)} ${dinero(p)}`).join(" · ")}</div>` : "";
-    return `<tr><td>${esc(n)}${comp}</td><td class="r"><b>${dinero(best.p)}</b><div class="muted small">${esc(best.t)}</div></td><td class="r">${dinero(last.p)}<div class="muted small">${esc(last.t)}</div></td></tr>`;
-  }).join("")}</table></div>`;
-  const porT = {}; G.forEach((g) => { porT[g.t] = (porT[g.t] || 0) + g.p; });
-  html += `<div class="card"><h2>🏪 Por tienda</h2><table class="t">${Object.entries(porT).sort((a, b) => b[1] - a[1]).map(([t, p]) => `<tr><td>${esc(t)}</td><td class="r">${dinero(p)}</td></tr>`).join("")}</table></div>`;
-  html += `<div class="card"><h2>🧾 Últimas compras</h2><table class="t">${G.slice().reverse().slice(0, 30).map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${fmtCorto(g.f)} · ${esc(g.t)}</div></td><td class="r">${dinero(g.p)}<br><button class="btn sec small" data-del="${g.id}" style="margin:4px 0 0">Borrar</button></td></tr>`).join("")}</table></div>`;
+  const gana = {}; let comparables = 0;
+  Object.values(porAl).forEach((arr) => { const r = rankingTiendas(arr); if (r.length > 1) { comparables++; gana[r[0][0]] = (gana[r[0][0]] || 0) + 1; } });
+  html += `<div class="card"><h2>🏆 Qué tienda es más barata</h2>${comparables ? `<p class="muted small" style="margin-top:0">Cuenta en cuántos alimentos cada tienda te salió más barata (de ${comparables} que has comprado en más de una tienda).</p><table class="t">${Object.entries(gana).sort((a, b) => b[1] - a[1]).map(([t, n], i) => `<tr><td>${MEDALLA[i] || "▫️"} ${esc(t)}</td><td class="r">más barata en ${n}</td></tr>`).join("")}</table>`
+    : `<p class="muted small" style="margin:0">Cuando compres el mismo alimento en dos tiendas distintas, aquí verás cuál sale más barata. Compara siempre el mismo tamaño.</p>`}</div>`;
+
+  // Por categoría (carpetas)
+  const porCat = {}; Object.keys(porAl).forEach((n) => { const c = categoriaDe(n); (porCat[c[0]] ||= { ic: c[1], ns: [] }).ns.push(n); });
+  const orden = CATEGORIAS.map((c) => c[0]).concat(["Otros"]);
+  html += `<div class="card"><h2>🗂️ Por categoría</h2><p class="muted small" style="margin-top:0">Toca una categoría para ver cada alimento con sus tiendas, de la más barata a la más cara.</p>`;
+  orden.filter((c) => porCat[c]).forEach((c) => {
+    const { ic, ns } = porCat[c];
+    const total = sum(ns.flatMap((n) => porAl[n]));
+    const g2 = {}; ns.forEach((n) => { const r = rankingTiendas(porAl[n]); if (r.length > 1) g2[r[0][0]] = (g2[r[0][0]] || 0) + 1; });
+    const mejor = Object.entries(g2).sort((a, b) => b[1] - a[1])[0];
+    html += `<details class="fold"><summary><span>${ic} ${esc(c)}</span><span class="muted small">${dinero(total)}${mejor ? ` · más barata: ${esc(mejor[0])}` : ""}</span></summary><table class="t">${ns.sort((a, b) => a.localeCompare(b, "es")).map((n) => {
+      const arr = porAl[n], r = rankingTiendas(arr), last = arr[arr.length - 1];
+      return `<tr><td>${esc(n)}<div class="muted small">${r.map(([t, pr], i) => `${MEDALLA[i] || "▫️"} ${esc(t)} ${dinero(pr)}`).join(" · ")}</div></td><td class="r small">Última:<br>${dinero(last.p)}<div class="muted small">${esc(last.t)}</div></td></tr>`;
+    }).join("")}</table></details>`;
+  });
+  html += `</div>`;
+
+  // Recibos (carpeta)
+  html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🧾 Recibos (${semanas.length}) <span class="muted small">(toca para abrir)</span></summary>`;
+  semanas.forEach((w) => {
+    const arr = porSem[w]; const tiendas = {}; arr.forEach((g) => { tiendas[g.t] = (tiendas[g.t] || 0) + g.p; });
+    html += `<details class="fold"><summary><span>Semana del ${fmtCorto(w)}${w === actual ? " (esta)" : ""}${semanaCerrada(w) ? " ✅" : ""}</span><span><b>${dinero(sum(arr))}</b></span></summary>
+      <div class="muted small" style="margin:4px 0 6px">${Object.entries(tiendas).sort((a, b) => b[1] - a[1]).map(([t, p]) => `${esc(t)}: ${dinero(p)}`).join(" · ")}</div>
+      <table class="t">${arr.map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${fmtCorto(g.f)} · ${esc(g.t)}</div></td><td class="r">${dinero(g.p)}<br><button class="btn sec small" data-del="${g.id}" style="margin:4px 0 0">Borrar</button></td></tr>`).join("")}</table></details>`;
+  });
+  html += `</details>`;
   v.innerHTML = html;
   $$("[data-del]", v).forEach((b) => b.addEventListener("click", () => { if (!confirmInline(b, "Toca otra vez para borrar esta compra")) return; borrarGasto(Number(b.dataset.del)); keepScroll(render); }));
 };
@@ -830,7 +883,7 @@ ROUTES.mas = (v) => {
   const items = [
     ["prep", "🥡", "Preparación", "Qué dejar listo el domingo y cada noche"],
     ["compras", "🛒", "Compras", "Lista exacta de la semana"],
-    ["gastos", "💰", "Mis gastos", "Cuánto gastas por semana y dónde sale más barato"],
+    ["gastos", "🧾", "Recibos y gastos", "Lo que gastas, dónde y qué tienda es más barata"],
     ["revision", "📊", "Revisión semanal", "Ajuste de calorías según tu tendencia"],
     ["historial", "📋", "Historial del gym", "Entrenos guardados"],
     ["aprende", "💡", "Aprende", "Consejos basados en evidencia"],
