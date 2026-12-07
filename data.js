@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.3.7";
+const APP_VERSION = "1.4.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -128,8 +128,8 @@ function semana(nombre, carbCena, merienda) {
     comidas: [
       DES,
       merienda === "atun" ? MER_ATUN : MER_SARD,
-      { nombre: "Almuerzo: pechuga, arroz, frijoles y ensalada", hora: "15:00", items: [A.pechuga, A.arroz, A.frijoles, A.ensalada, A.oliva5] },
-      { nombre: `Cena: cerdo, ${carbCena} y vegetales`, hora: "20:00", items: [A.cerdo, A[carbCena], A.vegetales, A.oliva10] },
+      { nombre: `Almuerzo: pechuga, ${carbCena} y ensalada`, hora: "15:00", items: [A.pechuga, A[carbCena], A.ensalada, A.oliva5] },
+      { nombre: "Cena: cerdo, arroz, frijoles y vegetales", hora: "20:00", items: [A.cerdo, A.arroz, A.frijoles, A.vegetales, A.oliva10] },
     ] };
 }
 const MENU = {
@@ -139,10 +139,10 @@ const MENU = {
   desde: "2026-12-07",
   proximoCambio: "inicios de enero 2027",
   semanas: [
-    semana("Semana 1: cena con papa, merienda de atún", "papa", "atun"),
-    semana("Semana 2: cena con papa, merienda de sardinas", "papa", "sardinas"),
-    semana("Semana 3: cena con boniato, merienda de atún", "boniato", "atun"),
-    semana("Semana 4: cena con boniato, merienda de sardinas", "boniato", "sardinas"),
+    semana("Semana 1: almuerzo con papa, merienda de atún", "papa", "atun"),
+    semana("Semana 2: almuerzo con papa, merienda de sardinas", "papa", "sardinas"),
+    semana("Semana 3: almuerzo con boniato, merienda de atún", "boniato", "atun"),
+    semana("Semana 4: almuerzo con boniato, merienda de sardinas", "boniato", "sardinas"),
   ],
   nota: "Res una vez al mes: un domingo, cambia el cerdo de la cena por 200 g de carne molida de res 93/7 (300 kcal, 42 g de proteína). Ese día también puedes hacer tu comida libre.",
   porQue: [
@@ -154,7 +154,7 @@ const MENU = {
     ["Endulzantes sin calorías", "Splenda y stevia están aprobados por la FDA. Cambiar azúcar por endulzante ayuda un poco a controlar el peso. La OMS (2023) no los recomienda como estrategia principal, así que úsalos con moderación (café y leche).", "Rogers et al. 2016; Laviada-Molina et al. 2020; OMS 2023"],
     ["Vegetales en el almuerzo y la cena", "Ensalada al mediodía y vegetales en la cena: unas 2 porciones al día más la fruta. Más fibra, vitaminas y saciedad con muy pocas calorías.", "OMS; Aune et al. 2017; Reynolds et al. 2019"],
     ["Aceite en spray para cocinar", "El spray marca \"0 kcal\" porque una ráfaga de 1/3 de segundo tiene menos de 5 kcal. Usado así, apenas suma. Si echas mucho rato, sí suma.", "Etiquetado FDA (21 CFR 101.9)"],
-    ["Comida hecha el día antes", "El almuerzo se cocina la noche anterior y se come en menos de 24 h: muy por debajo de los 3–4 días que aguantan la carne y el arroz cocinados en la nevera. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
+    ["Comida hecha el día antes", "El almuerzo se cocina la noche anterior y se come en menos de 24 h: muy por debajo de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz se cocina y se come esa misma noche. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
   ],
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
@@ -169,12 +169,12 @@ const MENU = {
 const PREP = {
   domingo: [
     "Reparte la carne cruda en 14 bolsitas de 200 g: 7 de pechuga (escribe \"P\") y 7 de cerdo (escribe \"C\").",
-    "1 P la cocinas esta noche: es el almuerzo del lunes.",
+    "1 P la cocinas esta noche, junto con la {C}: son el almuerzo del lunes.",
     "2 bolsitas a la nevera, crudas y sin congelar: 1 C (cena del lunes) y 1 P (almuerzo del martes).",
     "Las otras 11 al congelador: 5 P y 6 C.",
     "Cena de hoy: el cerdo que pasaste a la nevera el sábado (es el último de la semana pasada). Esta primera semana no tienes, así que cena otra cosa.",
     "Esta noche hierve 9 huevos: los desayunos de lunes, martes y miércoles. El miércoles por la noche hierves otros 12 (jueves a domingo). Guárdalos con cáscara en la nevera.",
-    "Después haz los pasos 2 a 4 de \"Cada noche\" (arroz, táper, ensalada y merienda del lunes). Hoy no sacas nada del congelador.",
+    "Después haz los pasos 2 a 4 de \"Cada noche\" (tu cena, el táper, la ensalada y la merienda del lunes). Hoy no sacas nada del congelador. Esta primera semana, como cenas otra cosa, cocina solo la pechuga y la {C} del táper.",
   ],
   // Cada noche: [título, [pasos]]
   noche: [
@@ -183,16 +183,16 @@ const PREP = {
       "Sábado: saca solo 1 C (la cena del domingo). La pechuga del lunes sale de la compra del domingo.",
     ]],
     ["2. Cocina todo a la vez (~20 min)", [
-      "Arroz: {ARROZ} g crudo. Es para el almuerzo de mañana.",
+      "Arroz: {ARROZ} g crudo. Es para tu cena de hoy.",
       "Sartén con aceite en spray: las 2 bolsitas que ya están descongeladas en la nevera: 1 C (200 g, tu cena) y 1 P (200 g, el almuerzo de mañana).",
-      "Microondas: 350 g de {C} y 150 g de vegetales congelados. Son para tu cena.",
+      "Microondas: 350 g de {C} (el almuerzo de mañana) y 150 g de vegetales congelados (tu cena).",
       "Solo domingo y miércoles: hierve los huevos (domingo 9, miércoles 12).",
     ]],
     ["3. Tu cena de ahora", [
-      "El cerdo + la {C} + los vegetales, con 10 g de aceite de oliva en crudo por encima.",
+      "El cerdo + el arroz + 120 g de frijoles negros de lata (escurridos y enjuagados; 1 lata da para 2 días: la otra mitad, tapada en la nevera) + los vegetales, con 10 g de aceite de oliva en crudo por encima.",
     ]],
     ["4. Deja listo lo de mañana", [
-      "Táper del almuerzo: la pechuga + el arroz + 120 g de frijoles negros de lata (ya vienen cocidos; 1 lata da para 2 días: la otra mitad, tapada en la nevera).",
+      "Táper del almuerzo: la pechuga + la {C}.",
       "Ensalada, en otro recipiente: 80 g de repollo rallado de bolsa + ½ tomate. El limón y 5 g de aceite de oliva se echan al comer.",
       "Merienda: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto, con 1 guineo. Echa 30 g de whey en el shaker seco.",
     ]],
@@ -216,8 +216,8 @@ const BASE = [
   ["Pan de molde", "2 paquetes (~20 rebanadas c/u)", "35 rebanadas: desayunos y meriendas", "$5–6"],
   ["Guineos", "14", "1 en el desayuno y 1 en la merienda", "$3"],
   ["Leche descremada", "½ galón", "240 ml al día", "$2,50–3"],
-  ["Arroz blanco", "1 bolsa de 2 lb (907 g)", "700 g para 7 almuerzos", "$2–2,50"],
-  ["Frijoles negros de lata, simples, sin condimentar (15,5 oz; por ejemplo Goya Black Beans)", "4 latas", "7 almuerzos de 120 g", "$4"],
+  ["Arroz blanco", "1 bolsa de 2 lb (907 g)", "700 g para 7 cenas", "$2–2,50"],
+  ["Frijoles negros de lata, simples, sin condimentar (15,5 oz; por ejemplo Goya Black Beans)", "4 latas", "7 cenas de 120 g", "$4"],
   ["Vegetales mixtos congelados", "3 bolsas de 12 oz (≈1 kg)", "7 cenas de 150 g", "$4–5"],
   ["Repollo rallado de bolsa (coleslaw mix, sin aderezo)", "2 bolsas de 14 oz", "7 ensaladas de 80 g", "$3–4"],
   ["Tomates", "4 medianos", "½ tomate por ensalada", "$2–3"],
@@ -227,17 +227,23 @@ const CARNES = [
   ["Pechuga de pollo sin hueso ni piel", "1,4 kg (3,1 lb)", "7 almuerzos de 200 g", "$8–10"],
   ["Lomo de cerdo sin hueso (pide que lo corten en bistecs)", "1,4 kg (3,1 lb)", "7 cenas de 200 g", "$7–9"],
 ];
-const carb = (c) => c === "papa" ? ["Papas", "2,5 kg (5,5 lb)", "7 cenas de 350 g", "$4–5"] : ["Boniatos", "2,5 kg (5,5 lb)", "7 cenas de 350 g", "$6–8"];
+const carb = (c) => c === "papa" ? ["Papas", "2,5 kg (5,5 lb)", "7 almuerzos de 350 g", "$4–5"] : ["Boniatos", "2,5 kg (5,5 lb)", "7 almuerzos de 350 g", "$6–8"];
 const mer = (m) => m === "atun" ? ["Atún en agua (5 oz)", "7 latas", "Meriendas", "$7"] : ["Sardinas en salsa de tomate (3,75 oz)", "7 latas", "Meriendas", "$8–10"];
 const COMPRAS = {
   tienda: "Presidente (carne al peso, paquetes pequeños)",
   semanas: MENU.semanas.map((w) => ({ costo: "$60–70", items: [...CARNES, carb(w.carbCena), mer(w.merienda), ...BASE] })),
   siempre: "Compra siempre aceite en spray de 0 kcal para cocinar (dura varias semanas).",
-  deVezEnCuando: [
-    ["Whey de chocolate o vainilla 5 lb + creatina monohidratada 500 g", "Whey ~10 semanas, creatina ~4 meses", "$70–95"],
-    ["Aceite en spray 0 kcal (para cocinar) y aceite de oliva (para echar en crudo)", "Spray ~3 semanas; oliva 500 ml ~5 semanas", "$4 + $6–8"],
-    ["Despensa: mayonesa light, Splenda o stevia, café, sal, pimienta, adobo, sazón, ajo y cebolla en polvo, comino, orégano, pimentón, mojo criollo, cubitos de caldo", "Cuando se acabe", "$15–20"],
-    ["Una sola vez: báscula de cocina, 7 táperes, shaker, bolsas zip de congelador", "Años", "$25–30"],
+  // Cosas que no son de cada semana: se marcan solo cuando las compras. [nombre, detalle, precio aproximado]
+  extras: [
+    ["Whey de chocolate o vainilla (5 lb)", "Dura unas 10 semanas", "$55–70"],
+    ["Creatina monohidratada (500 g)", "Dura unos 4 meses (5 g al día)", "$15–25"],
+    ["Aceite en spray 0 kcal", "Para cocinar. Dura unas 3 semanas: que nunca falte", "$4"],
+    ["Aceite de oliva (500 ml)", "Solo en crudo. Dura unas 5 semanas", "$6–8"],
+    ["Mayonesa light", "Para las semanas de atún. Dura varias semanas", "$3–4"],
+    ["Splenda o stevia", "Para el café y lo dulce", "$4–6"],
+    ["Café", "Dura varias semanas", "$5–8"],
+    ["Aliños y especias", "Todo junto: adobo, sazón, sal, pimienta, ajo y cebolla en polvo, comino, orégano, pimentón, mojo criollo, cubitos de caldo. Anota el total de lo que compres ese día.", "$15–20"],
+    ["Cosas de una sola vez", "Báscula de cocina, táperes, shaker, bolsas zip de congelador", "$25–30"],
   ],
 };
 function prepTexto(t, w) {

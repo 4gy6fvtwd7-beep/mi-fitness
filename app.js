@@ -27,12 +27,13 @@ const STORE = "mifit.v1";
 const defaults = () => ({
   settings: { alturaCm: null, pesoMeta: null, kcal: PLAN.kcal, unidad: "in", ajustes: [] },
   days: {}, pesos: {}, medidas: [], gym: [], gymDraft: null,
-  compras: {}, domingo: {},
+  compras: {}, domingo: {}, gastos: [],
 });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE) || "{}")); }
 catch { S = defaults(); }
 S.settings = Object.assign(defaults().settings, S.settings || {});
+if (!Array.isArray(S.gastos)) S.gastos = [];
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast("No se pudo guardar: memoria llena"); } };
 const day = (k = today()) => (S.days[k] ||= { checks: {}, agua: 0, creatina: false, sueno: null });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -55,6 +56,57 @@ function marcas(store, ck) {
   while (keys.length > 16) delete m[keys.shift()];
   return m[ck];
 }
+// ---------------------------------------------------------------- gastos
+const TIENDAS = ["BJ's", "Presidente", "Walmart", "Aldi", "Sedano's", "Publix"];
+const dinero = (n) => "$" + Number(n).toLocaleString("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// La compra del domingo cuenta para la semana que empieza el lunes siguiente.
+const semCompra = (f) => isoWeek(addDays(f, 1));
+function registrarCompra(nombre, detalle, onDone) {
+  modal(`<h2>¿Seguro que ya lo compraste?</h2><p><b>${esc(nombre)}</b>${detalle ? `<br><span class="muted small">${esc(detalle)}</span>` : ""}</p>
+    <button class="btn" id="rc-si">Sí, ya lo compré</button><button class="btn sec" id="rc-no">No, lo toqué sin querer</button>`);
+  $("#rc-no").addEventListener("click", closeModal);
+  $("#rc-si").addEventListener("click", () => pedirPrecio(nombre, onDone));
+}
+function pedirPrecio(nombre, onDone) {
+  let tienda = S.settings.ultimaTienda || "";
+  const otra = tienda && !TIENDAS.includes(tienda);
+  modal(`<h2>¿Cuánto costó y dónde?</h2><p class="muted small" style="margin-top:0">${esc(nombre)}</p>
+    <label class="f">Precio total que pagaste ($)</label><input id="gp" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+    <label class="f">Tienda</label>
+    <div class="chips">${TIENDAS.map((x) => `<button class="chip ${x === tienda ? "on" : ""}" data-t="${esc(x)}">${esc(x)}</button>`).join("")}<button class="chip ${otra ? "on" : ""}" data-t="">Otra</button></div>
+    <input id="go" type="text" placeholder="Nombre de la tienda" class="${otra ? "" : "hidden"}" value="${otra ? esc(tienda) : ""}" style="margin-top:8px">
+    <button class="btn" id="gs" style="margin-top:12px">Guardar</button><button class="btn sec" onclick="closeModal()">Cancelar</button>`);
+  const m = $("#modal");
+  $$("[data-t]", m).forEach((c) => c.addEventListener("click", () => {
+    $$("[data-t]", m).forEach((x) => x.classList.toggle("on", x === c));
+    tienda = c.dataset.t; $("#go").classList.toggle("hidden", tienda !== ""); if (tienda === "") $("#go").focus();
+  }));
+  setTimeout(() => $("#gp").focus(), 50);
+  $("#gs").addEventListener("click", () => {
+    const precio = num($("#gp").value);
+    const t = tienda || $("#go").value.trim();
+    if (!precio || precio <= 0) return toast("Escribe cuánto costó");
+    if (!t) return toast("Elige la tienda");
+    const g = { id: Date.now(), f: today(), n: nombre, p: Math.round(precio * 100) / 100, t };
+    S.gastos.push(g); S.settings.ultimaTienda = t; save(); closeModal(); toast("Compra guardada");
+    onDone(g);
+  });
+}
+function borrarGasto(id) {
+  S.gastos = S.gastos.filter((g) => g.id !== id);
+  Object.values(S.compras || {}).forEach((hc) => { if (hc && typeof hc === "object") Object.keys(hc).forEach((k) => { if (hc[k] === id) delete hc[k]; }); });
+  save();
+}
+
+// ---------------------------------------------------------------- voz
+function hablar(txt) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(txt); u.lang = "es-ES";
+    const voz = speechSynthesis.getVoices().find((x) => /^es/i.test(x.lang)); if (voz) u.voice = voz;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch {}
+}
 function closeModal() { const m = $("#modal"); if (m.open) m.close(); }
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 
@@ -69,7 +121,7 @@ const semanaMenu = (k = today()) => (k >= menuInicio() ? Math.floor(daysBetween(
 // Días que quedan del menú actual (negativo = ya terminó)
 const diasMenu = (k = today()) => MENU.semanas.length * 7 - daysBetween(menuInicio(), k);
 const ETIQUETA = ["Desayuno", "Merienda", "Almuerzo", "Cena"];
-// Si cambias las calorías en la Revisión semanal, el arroz del almuerzo se ajusta solo (3,65 kcal por gramo crudo).
+// Si cambias las calorías en la Revisión semanal, el arroz de la cena se ajusta solo (3,65 kcal por gramo crudo).
 const arrozG = () => Math.max(40, Math.min(200, Math.round((100 + (S.settings.kcal - PLAN.kcal) / 3.65) / 5) * 5));
 function semanaAjustada(i) {
   const W = MENU.semanas[i], g = arrozG();
@@ -226,7 +278,7 @@ $("#timer").addEventListener("click", (e) => {
 
 // ---------------------------------------------------------------- router
 const ROUTES = {};
-const TITLES = { hoy: "Mi día", gym: "Gym", comida: "Comida", progreso: "Progreso", mas: "Más", compras: "Compras", prep: "Preparación", revision: "Revisión semanal", aprende: "Aprende", ajustes: "Ajustes", historial: "Historial del gym" };
+const TITLES = { hoy: "Mi día", gym: "Gym", comida: "Comida", progreso: "Progreso", mas: "Más", compras: "Compras", prep: "Preparación", revision: "Revisión semanal", aprende: "Aprende", ajustes: "Ajustes", historial: "Historial del gym", gastos: "Mis gastos" };
 function go(r) { location.hash = r; }
 function render() {
   const r = (location.hash || "#hoy").slice(1).split("/")[0];
@@ -255,9 +307,16 @@ ROUTES.hoy = (v) => {
   if (dow === 0 || dow === 3) html += `<div class="banner">🥚 Esta noche hierve <b>${dow === 0 ? "9 huevos" : "12 huevos"}</b>: los desayunos de ${dow === 0 ? "lunes a miércoles" : "jueves a domingo"}. Guárdalos con cáscara en la nevera.</div>`;
   if (dow === 0 && !S.medidas.some((m) => daysBetween(m.fecha, k) < 6)) html += `<div class="banner">Mide cintura y cuello hoy. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a></div>`;
   if (planEmpezo(k) && daysBetween(PLAN.inicio, k) >= 7 && (!S.ultimaCopia || daysBetween(S.ultimaCopia, k) >= 30)) html += `<div class="banner">Guarda una copia de tus datos (1 minuto). Si el teléfono se borra o lo cambias, no pierdes nada. <a href="#ajustes" style="color:inherit;font-weight:700">Hacer copia</a></div>`;
+  let vozMsg = null;
   { const q = diasMenu(k);
-    if (k >= menuInicio() && q <= 4 && q > 0) html += `<div class="banner">🗓️ ${q === 1 ? "Queda 1 día" : `Quedan ${q} días`} del menú de este mes. Pídeme el menú nuevo en el proyecto para tenerlo antes de la próxima compra.</div>`;
-    else if (k >= menuInicio() && q <= 0) html += `<div class="banner">🗓️ El menú de este mes ya terminó. Pide el nuevo en el proyecto. Mientras tanto, la app repite desde la semana 1.</div>`; }
+    const vozBtns = `<div class="row" style="gap:6px;margin-top:8px"><button class="btn sec small" id="voz-oir" style="margin-top:0">🔊 Escuchar</button><button class="btn sec small" id="voz-off" style="margin-top:0">${S.settings.vozOff ? "🔈 Activar voz" : "🔇 Silenciar voz"}</button></div>`;
+    if (k >= menuInicio() && q <= 4 && q > 0) {
+      vozMsg = `${q === 1 ? "Queda un día" : `Quedan ${q} días`} del menú de este mes. Pide tu nuevo plan de comida en el proyecto antes de la próxima compra.`;
+      html += `<div class="banner">🗓️ ${q === 1 ? "Queda 1 día" : `Quedan ${q} días`} del menú de este mes. Pídeme el menú nuevo en el proyecto para tenerlo antes de la próxima compra.${vozBtns}</div>`;
+    } else if (k >= menuInicio() && q <= 0) {
+      vozMsg = "El menú de este mes ya terminó. Elige tu nuevo plan de comida: pídelo en el proyecto.";
+      html += `<div class="banner">🗓️ El menú de este mes ya terminó. Pide el nuevo en el proyecto. Mientras tanto, la app repite desde la semana 1.${vozBtns}</div>`;
+    } }
   if (planEmpezo(k) && fotosPendientes()) html += `<div class="banner">Toca la foto de progreso del mes. <a href="#progreso" style="color:inherit;font-weight:700">Hacerla</a></div>`;
 
   html += `<div class="card"><div class="ring-wrap">${ringSVG(p.pct, pct + "%", "de hoy")}
@@ -291,6 +350,17 @@ ROUTES.hoy = (v) => {
     d.checks[id] = !d.checks[id]; save(); keepScroll(render);
   }));
   $("#creatina", v).addEventListener("click", () => { d.creatina = !d.creatina; save(); keepScroll(render); });
+  if (vozMsg) {
+    $("#voz-oir", v).addEventListener("click", () => hablar(vozMsg));
+    $("#voz-off", v).addEventListener("click", () => { S.settings.vozOff = !S.settings.vozOff; save(); if (S.settings.vozOff) try { speechSynthesis.cancel(); } catch {} keepScroll(render); });
+    // iPhone solo deja hablar después de un toque: lo dice una vez al día, al primer toque en la app.
+    if (!S.settings.vozOff && S.vozDia !== k) {
+      document.addEventListener("pointerdown", (e) => {
+        if (S.vozDia === today() || S.settings.vozOff || (e.target.closest && e.target.closest("#voz-off, #voz-oir"))) return;
+        S.vozDia = today(); save(); hablar(vozMsg);
+      }, { once: true, capture: true });
+    }
+  }
   const ps = $("#peso-save", v);
   if (ps) ps.addEventListener("click", () => { const w = num($("#peso-in").value); if (!w || w < 60 || w > 600) return toast("Escribe tu peso en libras"); S.pesos[k] = w; save(); toast("Peso guardado"); render(); });
   const pe = $("#peso-edit", v);
@@ -455,7 +525,7 @@ ROUTES.comida = (v) => {
   const h = location.hash.split("/")[1];
   const sel = h != null ? Number(h) : semanaMenu();
   const W = semanaAjustada(sel); const tot = totales(W.comidas);
-  let html = `<div class="banner info"><b>${esc(MENU.titulo)}</b>: almuerzo siempre con pechuga y cena siempre con cerdo. Cada semana comes lo mismo los 7 días; de una semana a otra cambian la papa o el boniato de la cena y la merienda. La carne, el arroz y la papa se pesan en crudo. Próximo menú: ${esc(MENU.proximoCambio)}.</div>`;
+  let html = `<div class="banner info"><b>${esc(MENU.titulo)}</b>: almuerzo siempre con pechuga y cena siempre con cerdo. Cada semana comes lo mismo los 7 días; de una semana a otra cambian la papa o el boniato del almuerzo y la merienda. La carne, el arroz y la papa se pesan en crudo. Próximo menú: ${esc(MENU.proximoCambio)}.</div>`;
   html += `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>${esc(W.nombre)}</h2><div class="row between"><div><div class="muted small">Cada día</div><div class="stat">${tot.k.toLocaleString("es")} kcal</div></div>
     <div style="text-align:right"><div class="muted small">Proteína</div><div class="stat">${tot.p} g</div></div></div>
@@ -486,25 +556,99 @@ ROUTES.compras = (v) => {
   const sel = h != null ? Number(h) : def;
   const L = COMPRAS.semanas[sel];
   const ck = `${isoWeek(manana)}#${sel}`;
-  const HC = marcas("compras", ck); save();
-  const hechos = Object.values(HC).filter(Boolean).length;
+  const HC = marcas("compras", ck);
+  // Marcas antiguas (por número de fila) → por nombre
+  Object.keys(HC).forEach((k) => { if (/^\d+$/.test(k)) { const it = L.items[Number(k)]; if (it && HC[k] && !HC[it[0]]) HC[it[0]] = HC[k] === true ? "sin" : HC[k]; delete HC[k]; } });
+  save();
+  const items = L.items.map((it0) => {
+    if (it0[0] === "Arroz blanco" && arrozG() !== 100) { const g = arrozG() * 7, n = Math.ceil(g / 907); return [it0[0], n > 1 ? `${n} bolsas de 2 lb` : it0[1], `${g} g para 7 cenas`, it0[3]]; }
+    return it0;
+  });
+  const gasto = (id) => S.gastos.find((g) => g.id === id);
+  const semana = isoWeek(manana);
+  const deSemana = S.gastos.filter((g) => semCompra(g.f) === semana);
+  const totalSem = deSemana.reduce((a, g) => a + g.p, 0);
+  const pend = items.filter((it) => !HC[it[0]]), hechos = items.length - pend.length;
+
   let html = `<div class="seg">${COMPRAS.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === def ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>🛒 Lista para la ${esc(MENU.semanas[sel].nombre.split(":")[0].toLowerCase())}</h2><div class="muted small">${esc(MENU.semanas[sel].nombre.split(": ")[1] || "")}<br>${esc(COMPRAS.tienda)} · unos ${esc(L.costo)} · cubre los 7 días exactos${sel === def ? " · • = la que te toca comprar ahora" : ""}</div>
-    <div class="bar" style="margin:10px 0"><i style="width:${(hechos / L.items.length) * 100}%"></i></div><div class="muted small" style="margin-bottom:8px">${hechos} de ${L.items.length} en el carrito</div>`;
-  L.items.forEach((it0, i) => {
-    let it = it0;
-    if (it0[0] === "Arroz blanco" && arrozG() !== 100) { const g = arrozG() * 7, n = Math.ceil(g / 907); it = [it0[0], n > 1 ? `${n} bolsas de 2 lb` : it0[1], `${g} g para 7 almuerzos`, it0[3]]; }
-    const on = HC[i];
-    html += `<button class="check ${on ? "done" : ""}" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box">${on ? "✓" : ""}</span></button>`;
+    <div class="bar" style="margin:10px 0"><i style="width:${(hechos / items.length) * 100}%"></i></div>
+    <div class="row between" style="margin-bottom:8px"><span class="muted small">${hechos} de ${items.length} comprados</span><span class="small"><b>Gastado esta semana: ${dinero(totalSem)}</b></span></div>
+    <p class="muted small" style="margin:0 0 8px">Toca lo que ya compraste: te pide el precio y la tienda, y se quita de la lista.</p>`;
+  if (!pend.length) html += `<div class="banner info">✅ Ya tienes todo lo de esta semana.</div>`;
+  items.forEach((it, i) => {
+    if (HC[it[0]]) return;
+    html += `<button class="check" data-c="${i}"><span class="ttl">${esc(it[0])}<span class="sub">${it[1] ? esc(it[1]) + " · " : ""}${esc(it[2])}</span></span><span class="muted small">${esc(it[3])}</span><span class="box"></span></button>`;
   });
-  html += `<h3>De vez en cuando</h3><table class="t">${COMPRAS.deVezEnCuando.map((x) => `<tr><td>${esc(x[0])}<div class="muted small">${esc(x[1])}</div></td><td class="r">${esc(x[2])}</td></tr>`).join("")}</table>
-    <div class="banner" style="margin-top:10px">🛢️ ${esc(COMPRAS.siempre)}</div>
-    <button class="btn sec small" id="reset-c">Vaciar lista</button></div>`;
+  const comprados = items.filter((it) => HC[it[0]]);
+  if (comprados.length) {
+    html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">✓ Ya comprado (${comprados.length}) · toca para ver o deshacer</summary><table class="t">${comprados.map((it) => {
+      const g = gasto(HC[it[0]]);
+      return `<tr><td>${esc(it[0])}<div class="muted small">${g ? `${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}` : "Sin precio"}</div></td><td class="r">${g ? `<button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button>` : `<button class="btn sec small" data-precio="${esc(it[0])}" style="margin:0">Poner precio</button><button class="btn sec small" data-quitar="${esc(it[0])}" style="margin:4px 0 0">Deshacer</button>`}</td></tr>`;
+    }).join("")}</table></details>`;
+  }
+  html += `<div class="banner" style="margin-top:10px">🛢️ ${esc(COMPRAS.siempre)}</div></div>`;
+
+  html += `<div class="card"><h2>🧂 Despensa y suplementos</h2><p class="muted small" style="margin-top:0">No son de cada semana: márcalos solo el día que los compres. Se quedan aquí para la próxima vez.</p>`;
+  COMPRAS.extras.forEach((x, j) => {
+    const todas = S.gastos.filter((g) => g.n === x[0]);
+    const ult = todas[todas.length - 1];
+    const estaSemana = deSemana.some((g) => g.n === x[0]);
+    html += `<button class="check ${estaSemana ? "done" : ""}" data-x="${j}"><span class="ttl">${esc(x[0])}<span class="sub">${esc(x[1])}</span>${ult ? `<span class="sub" style="color:var(--text)">Última vez: ${fmtCorto(ult.f)} · ${dinero(ult.p)} en ${esc(ult.t)}</span>` : ""}</span><span class="muted small">${esc(x[2])}</span><span class="box">${estaSemana ? "✓" : ""}</span></button>`;
+  });
+  const extrasSem = deSemana.filter((g) => COMPRAS.extras.some((x) => x[0] === g.n));
+  if (extrasSem.length) html += `<details style="margin-top:10px"><summary style="font-weight:700;min-height:32px">Comprado esta semana (${extrasSem.length}) · deshacer</summary><table class="t">${extrasSem.map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${dinero(g.p)} en ${esc(g.t)} · ${fmtCorto(g.f)}</div></td><td class="r"><button class="btn sec small" data-undo="${g.id}" style="margin:0">Deshacer</button></td></tr>`).join("")}</table></details>`;
+  html += `</div>`;
+  html += `<button class="btn" onclick="go('gastos')">💰 Mis gastos y precios</button>`;
   html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
   v.innerHTML = html;
+
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "compras/" + b.dataset.sem; }));
-  $$("[data-c]", v).forEach((b) => b.addEventListener("click", () => { HC[b.dataset.c] = !HC[b.dataset.c]; save(); keepScroll(render); }));
-  $("#reset-c", v).addEventListener("click", () => { Object.keys(HC).forEach((x) => delete HC[x]); save(); render(); });
+  $$("[data-c]", v).forEach((b) => b.addEventListener("click", () => {
+    const it = items[Number(b.dataset.c)];
+    registrarCompra(it[0], [it[1], it[2]].filter(Boolean).join(" · "), (g) => { HC[it[0]] = g.id; save(); keepScroll(render); });
+  }));
+  $$("[data-x]", v).forEach((b) => b.addEventListener("click", () => {
+    const x = COMPRAS.extras[Number(b.dataset.x)];
+    registrarCompra(x[0], x[1], () => keepScroll(render));
+  }));
+  $$("[data-undo]", v).forEach((b) => b.addEventListener("click", () => {
+    if (!confirmInline(b, "Toca otra vez para deshacer esta compra")) return;
+    borrarGasto(Number(b.dataset.undo)); keepScroll(render);
+  }));
+  $$("[data-precio]", v).forEach((b) => b.addEventListener("click", () => { const n = b.dataset.precio; pedirPrecio(n, (g) => { HC[n] = g.id; save(); keepScroll(render); }); }));
+  $$("[data-quitar]", v).forEach((b) => b.addEventListener("click", () => { if (!confirmInline(b, "Toca otra vez para devolverlo a la lista")) return; delete HC[b.dataset.quitar]; save(); keepScroll(render); }));
+};
+
+// ================================================================ GASTOS
+ROUTES.gastos = (v) => {
+  const G = S.gastos.slice().sort((a, b) => a.f.localeCompare(b.f) || a.id - b.id);
+  if (!G.length) { v.innerHTML = `<div class="card"><h2>💰 Mis gastos</h2><p>Aún no hay compras guardadas.</p><p class="muted small">En Compras, toca lo que vas comprando: la app te pide el precio y la tienda, y aquí verás cuánto gastas por semana y dónde sale más barato cada cosa.</p><button class="btn" onclick="go('compras')">Ir a Compras</button></div>`; return; }
+  const sum = (arr) => arr.reduce((a, g) => a + g.p, 0);
+  const porSem = {}; G.forEach((g) => { const w = semCompra(g.f); (porSem[w] ||= []).push(g); });
+  const semanas = Object.keys(porSem).sort().reverse();
+  const actual = semCompra(today());
+  const max = Math.max(...semanas.map((w) => sum(porSem[w])));
+  const mes = today().slice(0, 7);
+  const prom = sum(G) / semanas.length;
+  let html = `<div class="card"><h2>💰 Resumen</h2><div class="grid3">
+    <div><div class="muted small">Esta semana</div><div class="stat">${dinero(sum(porSem[actual] || []))}</div></div>
+    <div><div class="muted small">Este mes</div><div class="stat">${dinero(sum(G.filter((g) => g.f.startsWith(mes))))}</div></div>
+    <div><div class="muted small">Promedio/semana</div><div class="stat">${dinero(prom)}</div></div></div>
+    <p class="muted small" style="margin-bottom:0">La compra del domingo cuenta para la semana que empieza el lunes. Incluye despensa y suplementos.</p></div>`;
+  html += `<div class="card"><h2>📅 Por semana</h2>${semanas.slice(0, 12).map((w) => { const t = sum(porSem[w]); return `<div style="margin:8px 0"><div class="row between"><span>Semana del ${fmtCorto(w)}${w === actual ? " (esta)" : ""}</span><b>${dinero(t)}</b></div><div class="bar"><i style="width:${max ? (t / max) * 100 : 0}%"></i></div></div>`; }).join("")}</div>`;
+  const porAl = {}; G.forEach((g) => (porAl[g.n] ||= []).push(g));
+  html += `<div class="card"><h2>🏷️ Dónde sale más barato</h2><p class="muted small" style="margin-top:0">Precio más bajo que has pagado por cada cosa y en qué tienda.</p><table class="t"><tr><th>Alimento</th><th class="r">Más barato</th><th class="r">Última vez</th></tr>${Object.keys(porAl).sort((a, b) => a.localeCompare(b, "es")).map((n) => {
+    const arr = porAl[n]; const best = arr.reduce((a, g) => (g.p < a.p ? g : a)); const last = arr[arr.length - 1];
+    const tiendas = {}; arr.forEach((g) => { if (!(g.t in tiendas) || g.p < tiendas[g.t]) tiendas[g.t] = g.p; });
+    const comp = Object.keys(tiendas).length > 1 ? `<div class="muted small">${Object.entries(tiendas).sort((a, b) => a[1] - b[1]).map(([t, p]) => `${esc(t)} ${dinero(p)}`).join(" · ")}</div>` : "";
+    return `<tr><td>${esc(n)}${comp}</td><td class="r"><b>${dinero(best.p)}</b><div class="muted small">${esc(best.t)}</div></td><td class="r">${dinero(last.p)}<div class="muted small">${esc(last.t)}</div></td></tr>`;
+  }).join("")}</table></div>`;
+  const porT = {}; G.forEach((g) => { porT[g.t] = (porT[g.t] || 0) + g.p; });
+  html += `<div class="card"><h2>🏪 Por tienda</h2><table class="t">${Object.entries(porT).sort((a, b) => b[1] - a[1]).map(([t, p]) => `<tr><td>${esc(t)}</td><td class="r">${dinero(p)}</td></tr>`).join("")}</table></div>`;
+  html += `<div class="card"><h2>🧾 Últimas compras</h2><table class="t">${G.slice().reverse().slice(0, 30).map((g) => `<tr><td>${esc(g.n)}<div class="muted small">${fmtCorto(g.f)} · ${esc(g.t)}</div></td><td class="r">${dinero(g.p)}<br><button class="btn sec small" data-del="${g.id}" style="margin:4px 0 0">Borrar</button></td></tr>`).join("")}</table></div>`;
+  v.innerHTML = html;
+  $$("[data-del]", v).forEach((b) => b.addEventListener("click", () => { if (!confirmInline(b, "Toca otra vez para borrar esta compra")) return; borrarGasto(Number(b.dataset.del)); keepScroll(render); }));
 };
 
 // ================================================================ PREPARACIÓN
@@ -666,7 +810,7 @@ ROUTES.revision = (v) => {
     ${rec.delta && puede ? `<button class="btn" id="aplicar">Aplicar ${rec.delta > 0 ? "+" : ""}${rec.delta} kcal</button>` : ""}
     <p class="muted small">Regla: menos de 0,5 lb/sem y la cintura no baja → −150–200 kcal. Más de 1,5 lb/sem o la fuerza cae → +150–200 kcal. Si el peso está estable pero la cintura baja y la fuerza sube, no se toca.</p></div>`;
   html += `<div class="card"><h2>Cómo hacer el ajuste en el plato</h2>
-    <p>No tienes que hacer cuentas: al aplicar un ajuste, la app cambia sola el <b>arroz del almuerzo</b> en Mi día, Comida y Preparación.</p>
+    <p>No tienes que hacer cuentas: al aplicar un ajuste, la app cambia sola el <b>arroz de la cena</b> en Mi día, Comida y Preparación.</p>
     <p><b>−150 kcal</b> = 40 g menos de arroz crudo. <b>+150 kcal</b> = 40 g más.</p>
     <p class="muted small">Ahora mismo: ${arrozG()} g de arroz crudo al día. Se toca el arroz porque así la proteína se queda igual (lo que protege el músculo). Si prefieres otro cambio, pídelo en el proyecto.</p></div>`;
   html += `<div class="card"><h2>Ajuste manual</h2><div class="row"><button class="btn sec" data-adj="-150">−150</button><button class="btn sec" data-adj="150" style="margin-top:0">+150</button></div></div>`;
@@ -686,6 +830,7 @@ ROUTES.mas = (v) => {
   const items = [
     ["prep", "🥡", "Preparación", "Qué dejar listo el domingo y cada noche"],
     ["compras", "🛒", "Compras", "Lista exacta de la semana"],
+    ["gastos", "💰", "Mis gastos", "Cuánto gastas por semana y dónde sale más barato"],
     ["revision", "📊", "Revisión semanal", "Ajuste de calorías según tu tendencia"],
     ["historial", "📋", "Historial del gym", "Entrenos guardados"],
     ["aprende", "💡", "Aprende", "Consejos basados en evidencia"],
