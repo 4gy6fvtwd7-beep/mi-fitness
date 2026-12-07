@@ -546,8 +546,17 @@ ROUTES.historial = (v) => {
   v.innerHTML = S.gym.slice().reverse().slice(0, 30).map((g, idx) => `<div class="card"><div class="row between"><h2>${esc(RUTINA[g.ses]?.nombre || g.ses)}</h2><span class="pill ${g.muneca > 3 ? "bad" : "ok"}">Muñeca ${g.muneca}/10</span></div>
     <div class="muted small">${fmtLargo(g.fecha)}</div>
     <table class="t">${Object.values(g.ex).map((e) => `<tr><td>${esc(e.nombre)}</td><td class="r">${e.sets.map((s) => `${fmtN(s.w)}×${s.r}`).join(", ")}</td></tr>`).join("")}</table>
-    <button class="btn sec small" data-del="${S.gym.length - 1 - idx}" style="margin-top:8px">Borrar</button></div>`).join("");
+    <div class="row" style="gap:6px;margin-top:8px"><button class="btn sec small" data-mun="${S.gym.length - 1 - idx}" style="margin-top:0">🖐 Cambiar dolor de muñeca</button><button class="btn sec small" data-del="${S.gym.length - 1 - idx}" style="margin-top:0">Borrar</button></div></div>`).join("");
   $$("[data-del]", v).forEach((b) => b.addEventListener("click", () => { if (!confirmInline(b, "Toca otra vez para borrar este entreno")) return; S.gym.splice(Number(b.dataset.del), 1); save(); render(); }));
+  $$("[data-mun]", v).forEach((b) => b.addEventListener("click", () => {
+    const g = S.gym[Number(b.dataset.mun)];
+    modal(`<h2>Dolor de muñeca</h2><p class="muted small">${esc(RUTINA[g.ses]?.nombre || g.ses)} · ${fmtLargo(g.fecha)}. 0 = nada de dolor · 10 = dolor máximo.</p>
+      <div class="row between"><span class="muted">0</span><div class="stat" id="mv">${g.muneca}</div><span class="muted">10</span></div>
+      <input type="range" min="0" max="10" step="1" value="${g.muneca}" id="mr">
+      <button class="btn" id="mun-ok">Guardar</button><button class="btn sec" onclick="closeModal()">Cancelar</button>`);
+    const mr = $("#mr"); mr.addEventListener("input", () => { $("#mv").textContent = mr.value; });
+    $("#mun-ok").addEventListener("click", () => { g.muneca = parseInt(mr.value, 10); save(); closeModal(); toast("Dolor corregido"); keepScroll(render); });
+  }));
 };
 
 // ================================================================ COMIDA
