@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.6.2";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -48,7 +48,7 @@ const RUTINA = {
     { id: "triceps_cuerda", n: "Tríceps en polea con cuerda", s: 2, r: [10, 15], d: 75,
       alt: ["Extensión de tríceps en máquina", "Tríceps en polea con tobillera (sin agarre)"] },
     { id: "curl_martillo_cuerda", n: "Curl martillo en polea con cuerda", s: 2, r: [10, 15], d: 75,
-      alt: ["Curl en máquina predicador", "Curl en polea con tobillera (sin agarre)"] },
+      alt: ["Curl de bíceps con mancuernas", "Curl martillo con mancuernas", "Curl en máquina predicador", "Curl en polea con tobillera (sin agarre)"] },
   ]},
   PA: { nombre: "Pierna A", dia: 2, ejercicios: [
     { id: "hack", n: "Sentadilla hack (o prensa)", s: 3, r: [6, 10], d: 180,
@@ -77,8 +77,8 @@ const RUTINA = {
       alt: ["Cruce de poleas con tobilleras"] },
     { id: "lat_maq", n: "Elevaciones laterales en máquina", s: 2, r: [12, 20], d: 75,
       alt: ["Elevaciones laterales en polea con tobillera"] },
-    { id: "curl_maq", n: "Curl de bíceps en máquina", s: 2, r: [10, 15], d: 75,
-      alt: ["Curl en polea con tobillera (sin agarre)"] },
+    { id: "curl_manc", n: "Curl de bíceps con mancuernas (sentado, muñeca recta)", s: 2, r: [10, 15], d: 75,
+      alt: ["Curl martillo con mancuernas (si molesta la muñeca)", "Curl de bíceps en máquina", "Curl en polea con tobillera (sin agarre)"] },
     { id: "triceps_maq", n: "Tríceps en máquina (fondos sentado)", s: 2, r: [10, 15], d: 75,
       alt: ["Tríceps en polea con cuerda", "Tríceps en polea con tobillera"] },
   ]},
