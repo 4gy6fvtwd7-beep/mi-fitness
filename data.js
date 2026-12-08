@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.7.1";
+const APP_VERSION = "1.7.2";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -115,7 +115,7 @@ const RUTINA = {
 const A = {
   huevosDuros: ["Huevos duros", "3", 216, 19],
   panDesayuno: ["Pan integral", "3 rebanadas", 180, 9],
-  guineo: ["Platanito", "1", 105, 1],
+  guineo: ["Platanito", "120 g (sin cáscara)", 105, 1],
   cafe: ["Café con leche descremada y Splenda", "240 ml de leche", 83, 8],
   panMerienda: ["Pan integral", "2 rebanadas", 120, 6],
   atun: ["Atún en agua", "1 lata (5 oz)", 100, 22],
@@ -223,12 +223,12 @@ const PREP = {
     ["4. Deja listo lo de mañana", [
       "Táper: pechuga 200 g + {C} 350 g + vegetales 100 g.",
       "{TOMATE}",
-      "Platanito: 1.",
+      "Platanito: 120 g (sin cáscara).",
       "Merienda: pan integral 2 rebanadas + {MERIENDA}.",
       "Whey: 30 g en el shaker, seco.",
     ]],
   ],
-  manana: "Desayuno: huevos duros 3 + pan integral 3 rebanadas + platanito 1 + café con 240 ml de leche y Splenda.",
+  manana: "Desayuno: huevos duros 3 + pan integral 3 rebanadas + platanito 120 g + café con 240 ml de leche y Splenda.",
   almuerzo: "15:00: calienta el táper 2 minutos. Tomate aparte con aceite de oliva 5 g. Platanito de postre.",
   sabor: [
     ["Para la pechuga y el cerdo", "Ajo en polvo, cebolla en polvo, comino, orégano, pimentón (paprika), pimienta, adobo, sazón, mojo criollo de botella, jugo de limón o de naranja agria. Déjalos en la bolsa desde el domingo: se marinan solos."],
@@ -245,7 +245,7 @@ const PREP = {
 const BASE = [
   ["Huevos", "2 docenas (24)", "21 desayunos", "$5–6"],
   ["Pan integral", "Paquete doble (2 panes de 20 oz)", "35 rebanadas: desayunos y meriendas", "$6"],
-  ["Platanitos", "14", "1 en el desayuno y 1 en el almuerzo", "$3"],
+  ["Platanitos", "14 medianos", "120 g sin cáscara cada uno: desayuno y almuerzo", "$3"],
   ["Leche descremada", "½ galón", "240 ml al día", "$2,50–3"],
   ["Arroz blanco", "1 bolsa de 2 lb (907 g)", "875 g para 7 cenas", "$2–2,50"],
   ["Frijoles negros de lata, simples, sin condimentar (15,5 oz; por ejemplo Goya Black Beans)", "4 latas", "7 cenas de 120 g", "$4"],
