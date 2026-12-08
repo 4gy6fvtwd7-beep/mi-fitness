@@ -198,3 +198,5 @@ details.fold > summary { display: flex; justify-content: space-between; align-it
 ol.pasos { margin: 4px 0 8px; padding-left: 22px; }
 ol.pasos li { margin-bottom: 6px; line-height: 1.35; }
 .paso-t { font-weight: 700; margin-top: 6px; }
+.aviso { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.aviso:last-of-type { border-bottom: 0; }

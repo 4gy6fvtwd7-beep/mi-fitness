@@ -156,7 +156,7 @@ const arrozG = () => Math.max(40, Math.min(200, Math.round((ARROZ_BASE + (S.sett
 function semanaAjustada(i) {
   const W = MENU.semanas[i], g = arrozG();
   if (g === ARROZ_BASE) return W;
-  const comidas = W.comidas.map((c) => ({ ...c, items: c.items.map((it) => it === A.arroz ? ["Arroz blanco (peso crudo)", `${g} g crudo (≈${g * 3} g cocido)`, Math.round(g * 3.65), Math.round(g * 0.07)] : it) }));
+  const comidas = W.comidas.map((c) => ({ ...c, items: c.items.map((it) => it === A.arroz ? ["Arroz", `${g} g (crudo)`, Math.round(g * 3.65), Math.round(g * 0.07)] : it) }));
   return { ...W, comidas };
 }
 const pasosNoche = (W) => PREP.noche.map(([t, ps]) => [t, ps.map((x) => prepTexto(x, W)).filter(Boolean)]);
@@ -335,21 +335,22 @@ ROUTES.hoy = (v) => {
 
   if (!S.settings.alturaCm || !S.settings.pesoMeta) html += `<div class="banner info">Primero configura tu altura y tu peso meta para calcular la grasa y la línea hacia la meta. <a href="#ajustes" style="color:inherit;font-weight:700">Ir a Ajustes</a></div>`;
   if (!planEmpezo(k)) html += `<div class="banner info">Tu plan empieza el <b>${fmtLargo(PLAN.inicio).toLowerCase()}</b> con Torso A. Puedes ir probando la app.</div>`;
-  if (dow === 0) html += `<div class="banner">Hoy es domingo: toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a></div>`;
-  if (dow === 0 || dow === 3) html += `<div class="banner">🥚 Esta noche hierve <b>${dow === 0 ? "9 huevos" : "12 huevos"}</b>: los desayunos de ${dow === 0 ? "lunes a miércoles" : "jueves a domingo"}. Guárdalos con cáscara en la nevera.</div>`;
-  if (dow === 0 && !S.medidas.some((m) => daysBetween(m.fecha, k) < 6)) html += `<div class="banner">Mide cintura y cuello hoy. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a></div>`;
-  if (planEmpezo(k) && daysBetween(PLAN.inicio, k) >= 7 && (!S.ultimaCopia || daysBetween(S.ultimaCopia, k) >= 30)) html += `<div class="banner">Guarda una copia de tus datos (1 minuto). Si el teléfono se borra o lo cambias, no pierdes nada. <a href="#ajustes" style="color:inherit;font-weight:700">Hacer copia</a></div>`;
-  let vozMsg = null;
+  // Recordatorios de hoy (se leen en voz alta una vez al día, al primer toque)
+  const avisos = []; // [texto en pantalla (html), texto para la voz]
+  if (dow === 0) avisos.push([`🛒 Hoy toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a>`, "Hoy toca la compra y dejar todo listo."]);
+  if (dow === 0 || dow === 3) avisos.push([`🥚 Esta noche hierve <b>${dow === 0 ? "9 huevos" : "12 huevos"}</b>.`, `Esta noche hierve ${dow === 0 ? "nueve" : "doce"} huevos.`]);
+  { const ultM = S.medidas[S.medidas.length - 1];
+    if (planEmpezo(k) && (ultM ? daysBetween(ultM.fecha, k) >= 14 : true)) avisos.push([`📏 Hoy toca medir cintura y cuello, en ayunas. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a>`, "Hoy toca medir cintura y cuello, en ayunas."]); }
+  { const ultAj = S.settings.ajustes[S.settings.ajustes.length - 1];
+    if (dow === 1 && daysBetween(PLAN.inicio, k) >= 21 && daysBetween(ultAj ? ultAj.fecha : PLAN.inicio, k) >= 14) avisos.push([`📊 Hoy toca la revisión de calorías. <a href="#revision" style="color:inherit;font-weight:700">Abrir</a>`, "Hoy toca la revisión de calorías."]); }
+  if (planEmpezo(k) && fotosPendientes()) avisos.push([`📸 Toca la foto de progreso del mes. <a href="#progreso" style="color:inherit;font-weight:700">Hacerla</a>`, "Toca la foto de progreso del mes."]);
+  if (planEmpezo(k) && daysBetween(PLAN.inicio, k) >= 7 && (!S.ultimaCopia || daysBetween(S.ultimaCopia, k) >= 30)) avisos.push([`💾 Guarda una copia de tus datos. <a href="#ajustes" style="color:inherit;font-weight:700">Hacer copia</a>`, "Guarda una copia de tus datos."]);
   { const q = diasMenu(k);
-    const vozBtns = `<div class="row" style="gap:6px;margin-top:8px"><button class="btn sec small" id="voz-oir" style="margin-top:0">🔊 Escuchar</button><button class="btn sec small" id="voz-off" style="margin-top:0">${S.settings.vozOff ? "🔈 Activar voz" : "🔇 Silenciar voz"}</button></div>`;
-    if (k >= menuInicio() && q <= 4 && q > 0) {
-      vozMsg = `${q === 1 ? "Queda un día" : `Quedan ${q} días`} del menú de este mes. Pide tu nuevo plan de comida en el proyecto antes de la próxima compra.`;
-      html += `<div class="banner">🗓️ ${q === 1 ? "Queda 1 día" : `Quedan ${q} días`} del menú de este mes. Pídeme el menú nuevo en el proyecto para tenerlo antes de la próxima compra.${vozBtns}</div>`;
-    } else if (k >= menuInicio() && q <= 0) {
-      vozMsg = "El menú de este mes ya terminó. Elige tu nuevo plan de comida: pídelo en el proyecto.";
-      html += `<div class="banner">🗓️ El menú de este mes ya terminó. Pide el nuevo en el proyecto. Mientras tanto, la app repite desde la semana 1.${vozBtns}</div>`;
-    } }
-  if (planEmpezo(k) && fotosPendientes()) html += `<div class="banner">Toca la foto de progreso del mes. <a href="#progreso" style="color:inherit;font-weight:700">Hacerla</a></div>`;
+    if (k >= menuInicio() && q <= 4 && q > 0) avisos.push([`🗓️ ${q === 1 ? "Queda 1 día" : `Quedan ${q} días`} del menú del mes. Pídeme el menú nuevo en el proyecto.`, `${q === 1 ? "Queda un día" : `Quedan ${q} días`} del menú de este mes. Pide tu nuevo plan de comida en el proyecto.`]);
+    else if (k >= menuInicio() && q <= 0) avisos.push(["🗓️ El menú del mes terminó. Pide el nuevo en el proyecto.", "El menú de este mes ya terminó. Elige tu nuevo plan de comida: pídelo en el proyecto."]); }
+  const vozMsg = avisos.length ? avisos.map((x) => x[1]).join(" ") : null;
+  if (avisos.length) html += `<div class="card"><h2>🔔 Recordatorios de hoy</h2>${avisos.map((x) => `<div class="aviso">${x[0]}</div>`).join("")}
+    <div class="row" style="gap:6px;margin-top:8px"><button class="btn sec small" id="voz-oir" style="margin-top:0">🔊 Escuchar</button><button class="btn sec small" id="voz-off" style="margin-top:0">${S.settings.vozOff ? "🔈 Activar voz" : "🔇 Silenciar voz"}</button></div></div>`;
 
   html += `<div class="card"><div class="ring-wrap">${ringSVG(p.pct, pct + "%", "de hoy")}
     <div><div class="muted small">${fmtLargo(k)}</div>
@@ -800,7 +801,7 @@ ROUTES.progreso = (v) => {
   // medidas
   const ult = S.medidas[S.medidas.length - 1];
   html += `<div class="card"><h2>📏 Cintura y cuello (Marina)</h2>
-    <p class="muted small" style="margin:0 0 6px">Cada domingo. Cintura a la altura del ombligo, relajado. Cuello justo debajo de la nuez.</p>
+    <p class="muted small" style="margin:0 0 6px">Cada 2 semanas, en ayunas al levantarte. Cintura a la altura del ombligo, relajado. Cuello justo debajo de la nuez.</p>
     ${ult ? `<div class="grid3"><div><div class="muted small">Cintura</div><div class="stat">${fmtN(toUnit(ult.cintura))}</div></div><div><div class="muted small">Cuello</div><div class="stat">${fmtN(toUnit(ult.cuello))}</div></div><div><div class="muted small">Grasa</div><div class="stat">${ult.grasa ? fmtN(ult.grasa) + "%" : "—"}</div></div></div><div class="muted small">${fmtLargo(ult.fecha)} · en ${uLbl()}</div>` : ""}
     <div class="grid2"><div><label class="f">Cintura (${uLbl()})</label><input type="number" inputmode="decimal" step="0.1" id="mc"></div><div><label class="f">Cuello (${uLbl()})</label><input type="number" inputmode="decimal" step="0.1" id="mk"></div></div>
     <button class="btn" id="m-save" style="margin-top:10px">Guardar medidas</button>
@@ -997,7 +998,9 @@ ROUTES.ajustes = (v) => {
 window.go = go; window.closeModal = closeModal;
 // Nombres de la lista que cambiaron (v1.6.0): conservar lo ya marcado y los precios.
 {
-  const REN = { "Pan de molde": COMPRAS.semanas[0].items.find((x) => /^Pan /.test(x[0]))[0], "Vegetales mixtos congelados": COMPRAS.semanas[0].items.find((x) => /^Vegetales/.test(x[0]))[0] };
+  const nuevo = (re) => COMPRAS.semanas[0].items.find((x) => re.test(x[0]))[0];
+  const REN = { "Pan de molde": nuevo(/^Pan /), "Pan Nature's Own 100% integral": nuevo(/^Pan /), "Vegetales mixtos congelados": nuevo(/^Vegetales/),
+    "Vegetales California congelados (brócoli, coliflor y zanahoria; Wellsley Farms en BJ's)": nuevo(/^Vegetales/), "Guineos": nuevo(/^Platanitos/) };
   let cambio = false;
   Object.values(S.compras || {}).forEach((hc) => { if (hc && typeof hc === "object") Object.entries(REN).forEach(([a, b]) => { if (a in hc) { if (!hc[b]) hc[b] = hc[a]; delete hc[a]; cambio = true; } }); });
   S.gastos.forEach((g) => { if (REN[g.n]) { g.n = REN[g.n]; cambio = true; } });

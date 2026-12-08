@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.7.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -113,28 +113,31 @@ const RUTINA = {
 // Valores por porción calculados con USDA FoodData Central (aprox., ±10 % según la marca).
 // items: [alimento, cantidad, kcal, proteína g]
 const A = {
-  huevosDuros: ["Huevos duros", "3 huevos grandes", 216, 19],
-  panDesayuno: ["Pan Nature's Own 100% integral", "3 rebanadas (78 g)", 180, 9],
-  guineo: ["Guineo", "1 mediano (≈120 g)", 105, 1],
-  cafe: ["Café con leche descremada, con Splenda o stevia", "240 ml de leche (1 taza)", 83, 8],
-  panMerienda: ["Pan Nature's Own 100% integral", "2 rebanadas (52 g)", 120, 6],
-  atun: ["Atún en agua, escurrido", "1 lata de 5 oz (≈110 g)", 100, 22],
-  mayo: ["Mayonesa light", "15 g (1 cucharada)", 50, 0],
-  sardinas: ["Sardinas en salsa de tomate", "1 lata de 3,75 oz (≈100 g)", 185, 21],
-  whey: ["Whey de chocolate o vainilla, con agua fría", "30 g (1 cacito)", 120, 24],
-  pechuga: ["Pechuga de pollo a la plancha con aceite en spray (peso crudo)", "200 g", 240, 45],
-  cerdo: ["Lomo de cerdo a la plancha con aceite en spray (peso crudo)", "200 g", 270, 43],
-  arroz: ["Arroz blanco (peso crudo)", "125 g crudo (≈375 g cocido)", 456, 9],
-  frijoles: ["Frijoles negros de lata, escurridos", "120 g", 110, 7],
-  vegAlm: ["Vegetales California congelados (brócoli, coliflor, zanahoria), al microondas", "100 g", 30, 2],
-  tomate: ["Tomate crudo, con limón", "100 g (1 tomate mediano)", 18, 1],
-  pico: ["Pico de gallo: tomate + cebolla + cilantro + limón", "100 g de tomate + 20 g de cebolla + 5 g de cilantro + jugo de ½ limón", 31, 1],
-  mostaza: ["Mostaza amarilla y salsa picante (sobre el cerdo)", "10 g de mostaza (2 cucharaditas) + picante a gusto", 7, 0],
-  oliva5: ["Aceite de oliva en crudo (sobre el tomate y los vegetales)", "5 g (1 cucharadita)", 44, 0],
-  oliva10: ["Aceite de oliva en crudo (sobre los vegetales)", "10 g (2 cucharaditas)", 88, 0],
-  papa: ["Papa (peso crudo)", "350 g", 270, 7],
-  boniato: ["Boniato (peso crudo)", "350 g", 300, 6],
-  vegetales: ["Vegetales California congelados (brócoli, coliflor, zanahoria), al microondas", "150 g", 45, 3],
+  huevosDuros: ["Huevos duros", "3", 216, 19],
+  panDesayuno: ["Pan integral", "3 rebanadas", 180, 9],
+  guineo: ["Platanito", "1", 105, 1],
+  cafe: ["Café con leche descremada y Splenda", "240 ml de leche", 83, 8],
+  panMerienda: ["Pan integral", "2 rebanadas", 120, 6],
+  atun: ["Atún en agua", "1 lata (5 oz)", 100, 22],
+  mayo: ["Mayonesa light", "15 g", 50, 0],
+  sardinas: ["Sardinas", "1 lata (3,75 oz)", 185, 21],
+  whey: ["Whey con agua", "30 g", 120, 24],
+  pechuga: ["Pechuga", "200 g (crudo)", 240, 45],
+  cerdo: ["Cerdo", "200 g (crudo)", 270, 43],
+  arroz: ["Arroz", "125 g (crudo)", 456, 9],
+  frijoles: ["Frijoles negros", "120 g", 110, 7],
+  vegAlm: ["Vegetales", "100 g", 30, 2],
+  tomate: ["Tomate", "100 g", 18, 1],
+  cebolla: ["Cebolla", "20 g", 8, 0],
+  cilantro: ["Cilantro", "5 g", 1, 0],
+  limon: ["Limón", "½", 4, 0],
+  mostaza: ["Mostaza", "10 g", 7, 0],
+  picante: ["Salsa picante", "a gusto", 0, 0],
+  oliva5: ["Aceite de oliva", "5 g", 44, 0],
+  oliva10: ["Aceite de oliva", "10 g", 88, 0],
+  papa: ["Papa", "350 g (crudo)", 270, 7],
+  boniato: ["Boniato", "350 g (crudo)", 300, 6],
+  vegetales: ["Vegetales", "150 g", 45, 3],
 };
 const DES = { nombre: "Desayuno", hora: "5:30", items: [A.huevosDuros, A.panDesayuno, A.guineo, A.cafe] };
 const MER_ATUN = { nombre: "Merienda: sándwich de atún + whey", hora: "9:15", items: [A.panMerienda, A.atun, A.mayo, A.whey] };
@@ -145,8 +148,8 @@ function semana(nombre, carbCena, merienda, sabor = false) {
     comidas: [
       DES,
       merienda === "atun" ? MER_ATUN : MER_SARD,
-      { nombre: `Almuerzo: pechuga, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A.pechuga, A[carbCena], A.vegAlm, sabor ? A.pico : A.tomate, A.oliva5, A.guineo] },
-      { nombre: `Cena: cerdo${sabor ? " con mostaza" : ""}, arroz, frijoles y vegetales`, hora: "20:00", items: [A.cerdo, A.arroz, A.frijoles, A.vegetales, A.oliva10, ...(sabor ? [A.mostaza] : [])] },
+      { nombre: `Almuerzo: pechuga, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A.pechuga, A[carbCena], A.vegAlm, A.tomate, ...(sabor ? [A.cebolla, A.cilantro, A.limon] : []), A.oliva5, A.guineo] },
+      { nombre: `Cena: cerdo${sabor ? " con mostaza" : ""}, arroz, frijoles y vegetales`, hora: "20:00", items: [A.cerdo, A.arroz, A.frijoles, A.vegetales, A.oliva10, ...(sabor ? [A.mostaza, A.picante] : [])] },
     ] };
 }
 const MENU = {
@@ -166,8 +169,8 @@ const MENU = {
     ["Calorías: unas 2.670–2.740 al día", "Tu gasto estimado es de ~3.350 kcal (fórmula Mifflin-St Jeor por tu trabajo físico y las pesas). Un déficit del ~20 % baja grasa sin perder músculo.", "Helms et al. 2014; ISSN 2017"],
     ["Proteína: unos 200 g al día", "Entre 1,6 y 2,2 g por kg protege y construye músculo en déficit. Cada comida trae 35–60 g, por encima de los ~0,4 g/kg por comida recomendados.", "Morton et al. 2018; Schoenfeld y Aragon 2018; ISSN 2017"],
     ["Grasa: unos 60–65 g al día (≈20–22 %)", "El mínimo recomendado para hormonas y salud es el 20 % de las calorías. Viene sobre todo de los huevos, el cerdo, el pescado y el aceite de oliva en crudo (grasa insaturada, la más recomendada).", "ACSM, Academia de Nutrición y Dietistas de Canadá (Thomas et al. 2016)"],
-    ["Carbohidratos: unos 320 g al día", "Tu trabajo es físico y entrenas pesado: los carbohidratos (arroz, papa, boniato, pan, guineo) son tu combustible y mejoran el rendimiento.", "ACSM 2016; Escobar et al. 2016"],
-    ["Fibra: unos 30 g al día", "Frijoles, vegetales, papa o boniato y guineos dan la fibra recomendada para la saciedad y la digestión.", "Institute of Medicine; Reynolds et al. 2019 (Lancet)"],
+    ["Carbohidratos: unos 320 g al día", "Tu trabajo es físico y entrenas pesado: los carbohidratos (arroz, papa, boniato, pan, platanito) son tu combustible y mejoran el rendimiento.", "ACSM 2016; Escobar et al. 2016"],
+    ["Fibra: unos 30 g al día", "Frijoles, vegetales, papa o boniato y platanitos dan la fibra recomendada para la saciedad y la digestión.", "Institute of Medicine; Reynolds et al. 2019 (Lancet)"],
     ["Endulzantes sin calorías", "Splenda y stevia están aprobados por la FDA. Cambiar azúcar por endulzante ayuda un poco a controlar el peso. La OMS (2023) no los recomienda como estrategia principal, así que úsalos con moderación (café y leche).", "Rogers et al. 2016; Laviada-Molina et al. 2020; OMS 2023"],
     ["Vegetales en el almuerzo y la cena", "100 g de vegetales y 1 tomate al mediodía y 150 g de vegetales en la cena: unas 3 porciones al día más la fruta. Más fibra, vitaminas y saciedad con muy pocas calorías.", "OMS; Aune et al. 2017; Reynolds et al. 2019"],
     ["Aceite en spray para cocinar", "El spray marca \"0 kcal\" porque una ráfaga de 1/3 de segundo tiene menos de 5 kcal. Usado así, apenas suma. Si echas mucho rato, sí suma.", "Etiquetado FDA (21 CFR 101.9)"],
@@ -175,9 +178,9 @@ const MENU = {
   ],
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
-    { grupo: "Vegetales (casi sin calorías)", opciones: ["150 g de vegetales California congelados", "150 g de brócoli congelado", "150 g de habichuelas (judías verdes) congeladas", "Repollo, lechuga, tomate o pepino"] },
+    { grupo: "Vegetales (casi sin calorías)", opciones: ["150 g de vegetales congelados", "150 g de brócoli congelado", "150 g de habichuelas (judías verdes) congeladas", "Repollo, lechuga, tomate o pepino"] },
     { grupo: "Carbohidrato (≈300 kcal)", opciones: ["100 g de arroz crudo", "350 g de papa cruda", "350 g de boniato crudo", "4 rebanadas de pan"] },
-    { grupo: "Fruta (≈100 kcal)", opciones: ["1 guineo", "1 manzana grande", "1 naranja grande"] },
+    { grupo: "Fruta (≈100 kcal)", opciones: ["1 platanito", "1 manzana grande", "1 naranja grande"] },
   ],
 };
 
@@ -185,46 +188,48 @@ const MENU = {
 // {P} = la proteína de la semana, {C} = papa o boniato, {M} = merienda
 const PREP = {
   domingo: [
-    "Reparte la carne cruda en 14 bolsitas de 200 g: 7 de pechuga (escribe \"P\") y 7 de cerdo (escribe \"C\").",
-    "1 P la cocinas esta noche, junto con la {C}: son el almuerzo del lunes.",
-    "2 bolsitas a la nevera, crudas y sin congelar: 1 C (cena del lunes) y 1 P (almuerzo del martes).",
-    "Las otras 11 al congelador: 5 P y 6 C.",
-    "Arroz: pesa 7 porciones de {ARROZ} g crudo (≈{ARROZC} g cocido) y guárdalas en 7 bolsitas zip o taperitos, en la despensa. Cada noche vacías una en la olla sin pesar nada.",
-    "Cena de hoy: el cerdo que pasaste a la nevera el sábado (es el último de la semana pasada). Esta primera semana no tienes, así que cena otra cosa.",
-    "Esta noche hierve 9 huevos: los desayunos de lunes, martes y miércoles. El miércoles por la noche hierves otros 12 (jueves a domingo). Guárdalos con cáscara en la nevera.",
-    "Después haz los pasos 2 a 4 de \"Cada noche\" (tu cena, el táper y la merienda del lunes). Hoy no sacas nada del congelador. Esta primera semana, como cenas otra cosa, cocina solo la pechuga y la {C} del táper.",
+    "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
+    "Esta noche cocina: pechuga 1 bolsita + {C} 350 g → almuerzo del lunes.",
+    "Nevera, sin congelar: cerdo 1 bolsita (cena del lunes) + pechuga 1 bolsita (almuerzo del martes).",
+    "Congelador: las otras 11 bolsitas (5 P y 6 C).",
+    "Arroz: 7 bolsitas de {ARROZ} g (crudo), en la despensa.",
+    "Cena de hoy: el cerdo que sacaste el sábado.",
+    "Huevos: hierve 9 (desayunos de lunes a miércoles).",
+    "Después haz los pasos 2, 3 y 4 de \"Cada noche\". Hoy no sacas nada del congelador.",
   ],
   // Cada noche: [título, [pasos]]
   noche: [
     ["1. Del congelador a la nevera", [
-      "1 bolsita de cerdo (C) → tu cena de mañana.",
-      "1 bolsita de pechuga (P) → tu almuerzo de pasado mañana.",
-      "El sábado saca solo 1 C (la cena del domingo).",
+      "Cerdo: 1 bolsita → cena de mañana.",
+      "Pechuga: 1 bolsita → almuerzo de pasado mañana.",
+      "Sábado: solo el cerdo.",
     ]],
-    ["2. Pon a cocinar (todo a la vez, ~20 min)", [
-      "Olla: 1 porción de arroz del domingo ({ARROZ} g crudo) → tu cena.",
-      "Sartén con aceite en spray: la bolsita de cerdo de la nevera (200 g) → tu cena.",
-      "En la misma sartén: la bolsita de pechuga de la nevera (200 g) → almuerzo de mañana.",
-      "Microondas: 350 g de {C} → almuerzo de mañana.",
-      "Microondas: 250 g de vegetales California → 150 g para tu cena y 100 g para mañana.",
-      "Solo domingo y miércoles: hierve los huevos (domingo 9, miércoles 12).",
+    ["2. Cocina", [
+      "Arroz: {ARROZ} g (crudo) → tu cena.",
+      "Cerdo: 200 g → tu cena.",
+      "Pechuga: 200 g → almuerzo de mañana.",
+      "{CC}: 350 g → almuerzo de mañana.",
+      "Vegetales: 250 g → 150 g tu cena + 100 g mañana.",
+      "Huevos (solo domingo y miércoles): domingo 9, miércoles 12.",
     ]],
-    ["3. Sirve tu cena", [
-      "El cerdo + el arroz + los 150 g de vegetales.",
-      "120 g de frijoles de lata, escurridos y enjuagados (media lata; la otra mitad, tapada en la nevera para mañana).",
-      "Por encima: 10 g de aceite de oliva (2 cucharaditas).",
+    ["3. Tu cena", [
+      "Cerdo: 200 g.",
+      "Arroz: {ARROZ} g (crudo).",
+      "Frijoles negros: 120 g (media lata, escurridos).",
+      "Vegetales: 150 g.",
+      "Aceite de oliva: 10 g.",
       "{MOSTAZA}",
     ]],
     ["4. Deja listo lo de mañana", [
-      "Táper del almuerzo: la pechuga + la {C} + 100 g de vegetales.",
+      "Táper: pechuga 200 g + {C} 350 g + vegetales 100 g.",
       "{TOMATE}",
-      "Junto al táper: 1 guineo.",
-      "Merienda: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto.",
-      "Shaker: 30 g de whey, seco. El agua se la echas a las 9:15.",
+      "Platanito: 1.",
+      "Merienda: pan integral 2 rebanadas + {MERIENDA}.",
+      "Whey: 30 g en el shaker, seco.",
     ]],
   ],
-  manana: "Por la mañana no cocinas: 3 huevos duros, 3 rebanadas de pan, 1 guineo y café con 240 ml de leche y Splenda o stevia.",
-  almuerzo: "A las 15:00: calienta el táper 2 minutos. El tomate (o el pico de gallo) va frío, con los 5 g de aceite de oliva por encima. De postre, el guineo.",
+  manana: "Desayuno: huevos duros 3 + pan integral 3 rebanadas + platanito 1 + café con 240 ml de leche y Splenda.",
+  almuerzo: "15:00: calienta el táper 2 minutos. Tomate aparte con aceite de oliva 5 g. Platanito de postre.",
   sabor: [
     ["Para la pechuga y el cerdo", "Ajo en polvo, cebolla en polvo, comino, orégano, pimentón (paprika), pimienta, adobo, sazón, mojo criollo de botella, jugo de limón o de naranja agria. Déjalos en la bolsa desde el domingo: se marinan solos."],
     ["Para el arroz", "Cocínalo con 1 cubito de caldo de pollo o 1 sobre de sazón en el agua, o con ajo y una hoja de laurel."],
@@ -239,12 +244,12 @@ const PREP = {
 // ---------------- COMPRAS: una lista exacta por semana (Presidente) ----------------
 const BASE = [
   ["Huevos", "2 docenas (24)", "21 desayunos", "$5–6"],
-  ["Pan Nature's Own 100% integral", "Paquete doble (2 panes de 20 oz)", "35 rebanadas: desayunos y meriendas", "$6"],
-  ["Guineos", "14", "1 en el desayuno y 1 en el almuerzo", "$3"],
+  ["Pan integral", "Paquete doble (2 panes de 20 oz)", "35 rebanadas: desayunos y meriendas", "$6"],
+  ["Platanitos", "14", "1 en el desayuno y 1 en el almuerzo", "$3"],
   ["Leche descremada", "½ galón", "240 ml al día", "$2,50–3"],
   ["Arroz blanco", "1 bolsa de 2 lb (907 g)", "875 g para 7 cenas", "$2–2,50"],
   ["Frijoles negros de lata, simples, sin condimentar (15,5 oz; por ejemplo Goya Black Beans)", "4 latas", "7 cenas de 120 g", "$4"],
-  ["Vegetales California congelados (brócoli, coliflor y zanahoria; Wellsley Farms en BJ's)", "1 bolsa de 4 lb (1,8 kg)", "250 g al día: 100 g almuerzo + 150 g cena", "$8,50"],
+  ["Vegetales congelados", "1 bolsa de 4 lb (1,8 kg)", "250 g al día: 100 g almuerzo + 150 g cena", "$8,50"],
   ["Tomates", "7 medianos", "1 por almuerzo (≈100 g)", "$3–4"],
   ["Limones", "4", "Tomate y adobo", "$1–2"],
 ];
@@ -277,9 +282,10 @@ const COMPRAS = {
 function prepTexto(t, w) {
   const g = typeof arrozG === "function" ? arrozG() : ARROZ_BASE;
   return t.replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
-    .replace("{MERIENDA}", w.merienda === "atun" ? "1 lata de atún escurrido y 15 g de mayonesa light" : "1 lata de sardinas")
-    .replace("{MOSTAZA}", w.sabor ? "Encima del cerdo: 10 g de mostaza y salsa picante a gusto." : "")
-    .replace("{TOMATE}", w.sabor ? "Pico de gallo en un recipiente aparte: 100 g de tomate + 20 g de cebolla + 5 g de cilantro, picados, con el jugo de ½ limón y sal." : "Aparte, sin cortar: 1 tomate mediano (≈100 g). Lo cortas al comer.");
+    .replace("{CC}", w.carbCena.charAt(0).toUpperCase() + w.carbCena.slice(1))
+    .replace("{MERIENDA}", w.merienda === "atun" ? "atún 1 lata + mayonesa light 15 g" : "sardinas 1 lata")
+    .replace("{MOSTAZA}", w.sabor ? "Mostaza: 10 g + salsa picante a gusto." : "")
+    .replace("{TOMATE}", w.sabor ? "Aparte: tomate 100 g + cebolla 20 g + cilantro 5 g + limón ½." : "Aparte: tomate 100 g.");
 }
 
 // ---------------- APRENDE (consejos basados en evidencia) ----------------
