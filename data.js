@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -191,47 +191,68 @@ const PREP = {
   desde: "2026-12-13",
   domingo: [
     "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
-    "Congelador: pechuga 4 bolsitas + cerdo 5 bolsitas.",
-    "Cocina: pechuga 3 bolsitas (600 g) + cerdo 2 bolsitas (400 g).",
-    "Cocina: {C} 1.050 g (crudo).",
-    "Cocina: vegetales 600 g.",
-    "Huevos: hierve 9.",
-    "Tápers de almuerzo (lunes, martes y miércoles), 3: pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g.",
-    "Tápers de cena (lunes y martes), 2: cerdo 1 bolsita + vegetales 150 g.",
-    "Arroz: 7 bolsitas de {ARROZ} g (crudo), en la despensa.",
+    "Al congelador: pechuga 4 bolsitas + cerdo 5 bolsitas.",
+    "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
+    "COCINA TODO JUNTO:",
+    "• Pechuga: 3 bolsitas (600 g)",
+    "• Cerdo: 2 bolsitas (400 g)",
+    "• {CC}: 1.050 g (crudo)",
+    "• Vegetales: 600 g",
+    "• Arroz: 1 bolsita ({ARROZ} g crudo)",
+    "• Frijoles negros: 120 g",
+    "• Huevos: 9",
+    "TU CENA DE HOY: el táper de cena del domingo + el arroz + los frijoles + aceite de oliva 10 g.",
+    "EN TÁPERS:",
+    "• 3 de almuerzo (lunes a miércoles): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
+    "• 2 de cena (lunes y martes): cerdo 1 bolsita + vegetales 150 g",
   ],
   martes: [
     "Del congelador a la nevera: pechuga 4 bolsitas + cerdo 5 bolsitas (para la cocina de mañana).",
   ],
   miercoles: [
-    "Cocina: pechuga 4 bolsitas (800 g) + cerdo 5 bolsitas (1.000 g).",
-    "Cocina: {C} 1.400 g (crudo).",
-    "Cocina: vegetales 1.150 g.",
-    "Huevos: hierve 12.",
-    "Tu cena de hoy: cerdo 1 bolsita + vegetales 150 g.",
-    "Tápers de almuerzo (jueves a domingo), 4: pechuga 1 bolsita + {C} ¼ del total + vegetales 100 g.",
-    "Tápers de cena (jueves a domingo), 4: cerdo 1 bolsita + vegetales 150 g.",
+    "COCINA TODO JUNTO:",
+    "• Pechuga: 4 bolsitas (800 g)",
+    "• Cerdo: 5 bolsitas (1.000 g)",
+    "• {CC}: 1.400 g (crudo)",
+    "• Vegetales: 1.150 g",
+    "• Arroz: 1 bolsita ({ARROZ} g crudo)",
+    "• Frijoles negros: 120 g",
+    "• Huevos: 12",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
+    "LO DEMÁS EN TÁPERS:",
+    "• 4 de almuerzo (jueves a domingo): pechuga 1 bolsita + {C} ¼ del total + vegetales 100 g",
+    "• 4 de cena (jueves a domingo): cerdo 1 bolsita + vegetales 150 g",
   ],
   // Semana de cambio (8 al 12 de diciembre de 2026): [título, pasos] por fecha
   transicion: {
     "2026-12-08": ["Hoy: cocina grande", [
       "Descongela rápido (bolsa cerrada en agua fría, 30–45 min): cerdo 3 bolsitas + pechuga 3 bolsitas.",
-      "Cocina: cerdo 4 bolsitas (800 g) + pechuga 4 bolsitas (800 g).",
-      "Cocina: papa 1.400 g (crudo).",
-      "Cocina: vegetales 1.000 g.",
-      "Tu cena de hoy: cerdo 1 bolsita + vegetales 150 g.",
-      "Tápers de almuerzo (miércoles a sábado), 4: pechuga 1 bolsita + papa ¼ del total + vegetales 100 g.",
-      "Tápers de cena (miércoles a viernes), 3: cerdo 1 bolsita + vegetales 150 g.",
+      "COCINA TODO JUNTO:",
+      "• Cerdo: 4 bolsitas (800 g)",
+      "• Pechuga: 4 bolsitas (800 g)",
+      "• Papa: 1.400 g (crudo)",
+      "• Vegetales: 1.000 g",
+      "• Arroz: {ARROZ} g (crudo)",
+      "• Frijoles negros: 120 g",
+      "SEPARA TU CENA DE ESTA NOCHE: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
+      "LO DEMÁS EN TÁPERS:",
+      "• 4 de almuerzo (miércoles a sábado): pechuga 1 bolsita + papa ¼ del total + vegetales 100 g",
+      "• 3 de cena (miércoles a viernes): cerdo 1 bolsita + vegetales 150 g",
     ]],
     "2026-12-09": ["Hoy", ["Huevos: hierve 12."]],
     "2026-12-11": ["Hoy: del congelador a la nevera", ["Cerdo 2 bolsitas + pechuga 1 bolsita (para cocinar mañana)."]],
     "2026-12-12": ["Hoy: cocina", [
-      "Cocina: cerdo 2 bolsitas + pechuga 1 bolsita.",
-      "Cocina: papa 350 g (crudo).",
-      "Cocina: vegetales 400 g.",
-      "Tu cena de hoy: cerdo 1 bolsita + vegetales 150 g.",
-      "Táper de almuerzo (domingo): pechuga 1 bolsita + papa 350 g + vegetales 100 g.",
-      "Táper de cena (domingo): cerdo 1 bolsita + vegetales 150 g.",
+      "COCINA TODO JUNTO:",
+      "• Cerdo: 2 bolsitas (400 g)",
+      "• Pechuga: 1 bolsita (200 g)",
+      "• Papa: 350 g (crudo)",
+      "• Vegetales: 400 g",
+      "• Arroz: {ARROZ} g (crudo)",
+      "• Frijoles negros: 120 g",
+      "SEPARA TU CENA DE ESTA NOCHE: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
+      "LO DEMÁS EN TÁPERS:",
+      "• 1 de almuerzo (domingo): pechuga 1 bolsita + papa 350 g + vegetales 100 g",
+      "• 1 de cena (domingo): cerdo 1 bolsita + vegetales 150 g",
     ]],
   },
   // Todas las noches (también los días de cocina grande)
@@ -307,6 +328,7 @@ function prepTexto(t, w) {
     .replace("{CC}", w.carbCena.charAt(0).toUpperCase() + w.carbCena.slice(1))
     .replace("{MERIENDA}", w.merienda === "atun" ? "atún 1 lata + mayonesa light 15 g" : "sardinas 1 lata")
     .replace("{MOSTAZA}", w.sabor ? "Mostaza: 10 g + salsa picante a gusto." : "")
+    .replace("{MOSTAZA2}", w.sabor ? " Mostaza 10 g + salsa picante." : "")
     .replace("{TOMATE}", w.sabor ? "Aparte: tomate 100 g + cebolla 20 g + cilantro 5 g + limón ½." : "Aparte: tomate 100 g.");
 }
 

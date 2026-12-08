@@ -171,6 +171,19 @@ function tareaDe(k) {
   if (dow === 3) return ["Miércoles: cocina grande", PREP.miercoles];
   return null;
 }
+// Pasos de una tarea: las líneas en MAYÚSCULAS son títulos, las que empiezan con • van en su lista
+function pasosTarea(arr, W) {
+  let html = "", ul = [];
+  const flush = () => { if (ul.length) html += `<ul class="pasos">${ul.map((x) => `<li>${x}</li>`).join("")}</ul>`; ul = []; };
+  arr.map((x) => prepTexto(x, W)).forEach((x) => {
+    if (x.startsWith("• ")) { ul.push(esc(x.slice(2))); return; }
+    flush();
+    const m = x.match(/^([A-ZÁÉÍÓÚÑ ]{4,}:)(.*)$/);
+    html += m ? `<div class="paso-t" style="margin-top:8px">${esc(m[1].charAt(0) + m[1].slice(1).toLowerCase())}</div>${m[2].trim() ? `<div style="margin:2px 0 4px">${esc(m[2].trim())}</div>` : ""}` : `<div style="margin:4px 0">${esc(x)}</div>`;
+  });
+  flush();
+  return html;
+}
 // Menú con el que se cocina una tarea: el domingo se cocina para la semana que empieza el lunes
 const semanaTarea = (k) => semanaAjustada(parseKey(k).getDay() === 0 ? semanaMenu(addDays(k, 1)) : semanaMenu(k));
 const abiertos = new Set(); // qué secciones de Mi día tienes abiertas
@@ -398,8 +411,9 @@ ROUTES.hoy = (v) => {
     } else if (h.id === "prep") {
       const tarea = tareaDe(k);
       titulo = tarea && /cocina/i.test(tarea[0]) ? "Cocinar y preparar" : "Preparar lo de mañana";
-      det = (tarea ? `<div class="paso-t">${esc(tarea[0])}</div>${lista(tarea[1].map((x) => esc(prepTexto(x, semanaTarea(k)))))}` : "") +
-        pasosNoche(W, semanaAjustada(semanaMenu(addDays(k, 1)))).map(([t, ps]) => `<div class="paso-t">${esc(t)}</div>${lista(ps.map(esc))}`).join("");
+      const cocina = tarea && /cocina/i.test(tarea[0]);
+      det = (tarea ? `<div class="paso-t">${esc(tarea[0])}</div>${pasosTarea(tarea[1], semanaTarea(k))}` : "") +
+        pasosNoche(W, semanaAjustada(semanaMenu(addDays(k, 1)))).filter((_, i) => !(cocina && i === 0)).map(([t, ps]) => `<div class="paso-t">${esc(t)}</div>${lista(ps.map(esc))}`).join("");
     }
     html += fila(h.id, h.hora, titulo, d.checks[h.id], det, `data-check="${h.id}"`);
   });
@@ -790,12 +804,10 @@ ROUTES.prep = (v) => {
   html += `<div class="banner info">${esc(W.nombre)}. Aquí no hay recetas: solo qué hacer y en cuántas porciones. Pesa en crudo.</div>`;
   const lis = (arr, Wx) => `<ol class="pasos">${arr.map((x) => `<li>${esc(prepTexto(x, Wx))}</li>`).join("")}</ol>`;
   const trans = Object.keys(PREP.transicion).filter((f) => f >= k);
-  if (trans.length) html += `<div class="card"><h2>🔄 Esta semana (cambio al nuevo sistema)</h2>${trans.map((f) => `<div class="paso-t">${esc(fmtLargo(f))}${f === k ? " (hoy)" : ""}</div>${lis(PREP.transicion[f][1], semanaTarea(f))}`).join("")}<p class="muted small">Desde el ${esc(fmtLargo(PREP.desde).toLowerCase())}: cocina grande el domingo y el miércoles.</p></div>`;
-  html += `<div class="card"><h2>📅 Domingo: cocina grande (después de la compra)</h2>`;
-  PREP.domingo.forEach((p, i) => { const on = HD[i]; html += `<button class="check ${on ? "done" : ""}" data-p="${i}"><span class="time">${i + 1}</span><span class="ttl">${esc(prepTexto(p, W))}</span><span class="box">${on ? "✓" : ""}</span></button>`; });
-  html += `</div>`;
+  if (trans.length) html += `<div class="card"><h2>🔄 Esta semana (cambio al nuevo sistema)</h2>${trans.map((f) => `<div class="paso-t">${esc(fmtLargo(f))}${f === k ? " (hoy)" : ""}</div>${pasosTarea(PREP.transicion[f][1], semanaTarea(f))}`).join("")}<p class="muted small">Desde el ${esc(fmtLargo(PREP.desde).toLowerCase())}: cocina grande el domingo y el miércoles.</p></div>`;
+  html += `<div class="card"><h2>📅 Domingo: cocina grande (después de la compra)</h2>${pasosTarea(PREP.domingo, W)}</div>`;
   html += `<div class="card"><h2>🧊 Martes por la noche</h2>${lis(PREP.martes, W)}</div>`;
-  html += `<div class="card"><h2>🍳 Miércoles: cocina grande</h2>${lis(PREP.miercoles, W)}</div>`;
+  html += `<div class="card"><h2>🍳 Miércoles: cocina grande</h2>${pasosTarea(PREP.miercoles, W)}</div>`;
   html += `<div class="card"><h2>🌙 Todas las noches (~10 min)</h2>${pasosNoche(W).map(([t, pasos]) => `<div class="paso-t">${esc(t)}</div>${lis(pasos, W)}`).join("")}</div>`;
   html += `<div class="card"><h2>🧂 Sabor sin calorías</h2><p class="muted small" style="margin-top:0">Ideas para que la comida sepa bien sin sumar calorías.</p>${PREP.sabor.map((x) => `<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}</div>`;
   html += `<div class="card"><h2>☀️ Por la mañana (2 min)</h2><p>${esc(PREP.manana)}</p><h2>🕒 Almuerzo</h2><p>${esc(PREP.almuerzo)}</p></div>`;
