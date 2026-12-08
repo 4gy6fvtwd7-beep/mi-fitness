@@ -191,3 +191,10 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 .skip { flex: none; width: 78px; margin: 0 0 8px; border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 14px; font-size: 13px; font-weight: 600; line-height: 1.2; padding: 6px; }
 details.fold { border-top: 1px solid var(--line); padding: 4px 0; }
 details.fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.hrow { display: flex; gap: 6px; align-items: stretch; }
+.hrow .check { flex: 1; min-width: 0; }
+.flecha { flex: none; width: 52px; margin: 0 0 8px; border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 14px; font-size: 20px; }
+.hdet { background: var(--card2); border-radius: 14px; padding: 10px 14px; margin: -2px 0 10px; }
+ol.pasos { margin: 4px 0 8px; padding-left: 22px; }
+ol.pasos li { margin-bottom: 6px; line-height: 1.35; }
+.paso-t { font-weight: 700; margin-top: 6px; }

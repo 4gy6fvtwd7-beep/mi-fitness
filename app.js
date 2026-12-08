@@ -159,6 +159,8 @@ function semanaAjustada(i) {
   const comidas = W.comidas.map((c) => ({ ...c, items: c.items.map((it) => it === A.arroz ? ["Arroz blanco (peso crudo)", `${g} g crudo (≈${g * 3} g cocido)`, Math.round(g * 3.65), Math.round(g * 0.07)] : it) }));
   return { ...W, comidas };
 }
+const pasosNoche = (W) => PREP.noche.map(([t, ps]) => [t, ps.map((x) => prepTexto(x, W)).filter(Boolean)]);
+const abiertos = new Set(); // qué secciones de Mi día tienes abiertas
 const totales = (comidas) => comidas.reduce((a, c) => { c.items.forEach((i) => { a.k += i[2]; a.p += i[3]; }); return a; }, { k: 0, p: 0 });
 
 // Items del día para el anillo
@@ -354,24 +356,40 @@ ROUTES.hoy = (v) => {
     <div style="margin:4px 0 8px"><span class="pill ${ses ? "ok" : ""}">${ses ? "🏋️ " + RUTINA[ses].nombre : "Descanso"}</span> ${planEmpezo(k) ? `<span class="pill">Semana ${semanaPlan(k)}</span>` : ""}</div>
     <div class="stat">🔥 ${streak} ${streak === 1 ? "día" : "días"}</div><div class="muted small">de racha (80 % o más)</div></div></div></div>`;
 
-  const pesoHoy = S.pesos[k];
+  const pesoHoy = S.pesos[k]; const p7 = promSemanas().esta;
   html += `<div class="card"><h2>Peso de hoy</h2>${pesoHoy != null ? `<div class="row between"><div class="stat">${fmtN(pesoHoy)} lb</div><button class="btn sec small" id="peso-edit">Cambiar</button></div>` :
-    `<p class="muted small" style="margin:0 0 8px">Al levantarte, después del baño, sin ropa.</p><div class="row"><input id="peso-in" type="number" inputmode="decimal" step="0.1" placeholder="lb"><button class="btn small" id="peso-save" style="min-height:48px">Guardar</button></div>`}</div>`;
+    `<p class="muted small" style="margin:0 0 8px">Al levantarte, después del baño, sin ropa.</p><div class="row"><input id="peso-in" type="number" inputmode="decimal" step="0.1" placeholder="lb"><button class="btn small" id="peso-save" style="min-height:48px">Guardar</button></div>`}
+    ${p7 ? `<div class="muted small" style="margin-top:8px">Lo que cuenta es el promedio de 7 días: <b style="color:var(--text)">${fmtN(p7.avg)} lb</b>. El peso de un día sube y baja por agua y sal.</div>` : ""}</div>`;
 
-  html += `<div class="card"><h2>Tu día</h2><p class="muted small" style="margin:0 0 8px">Menú de la ${esc(W.nombre.split(":")[0].toLowerCase())}: es igual todos los días de esta semana. Toca la casilla cuando lo hagas.</p>`;
+  const lista = (arr) => `<ol class="pasos">${arr.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+  const fila = (id, hora, titulo, hecho, detalle, attr) => {
+    const ab = abiertos.has(id);
+    return `<div class="hrow"><button class="check ${hecho ? "done" : ""}" ${attr}><span class="time">${hora}</span><span class="ttl">${titulo}</span><span class="box">${hecho ? "✓" : ""}</span></button>
+      <button class="flecha" data-open="${id}" aria-label="Ver detalles" aria-expanded="${ab}">${ab ? "▾" : "▸"}</button></div>
+      <div class="hdet ${ab ? "" : "hidden"}" data-det="${id}">${detalle}</div>`;
+  };
+  html += `<div class="card"><h2>Tu día</h2>`;
   itemsDia(k).forEach((h) => {
     const c = comidaDe[h.id];
-    let sub = "";
-    if (c) sub = (c.nombre.includes(": ") ? `<span class="sub" style="color:var(--text);margin-top:2px">${esc(c.nombre.split(": ")[1])}</span>` : "") +c.items.map((i) => `<span class="sub">• ${esc(i[0])}: <b>${esc(i[1])}</b></span>`).join("") + `<span class="sub">≈ ${totales([c]).k} kcal · ${totales([c]).p} g de proteína</span>`;
-    else if (h.id === "gym") sub = `<span class="sub">${esc(RUTINA[ses].nombre)} · toca para abrir la rutina</span>`;
-    else if (h.id === "prep") sub = (dow === 0 ? `<span class="sub" style="color:var(--warn)">Hoy es domingo: primero los pasos del domingo (Más → Preparación).</span>` : "") + PREP.noche.map(([t, pasos]) => `<span class="sub" style="color:var(--text);margin-top:4px"><b>${esc(t)}</b></span>` + pasos.map((x) => `<span class="sub">• ${esc(prepTexto(x, W))}</span>`).join("")).join("");
-    html += `<button class="check ${d.checks[h.id] ? "done" : ""}" data-check="${h.id}"><span class="time">${h.hora}</span><span class="ttl">${esc(c ? ETIQUETA[["desayuno", "merienda", "almuerzo", "cena"].indexOf(h.id)] : h.titulo)}${sub}</span><span class="box">${d.checks[h.id] ? "✓" : ""}</span></button>`;
+    let titulo = esc(h.titulo), det = "";
+    if (c) {
+      titulo = ETIQUETA[["desayuno", "merienda", "almuerzo", "cena"].indexOf(h.id)];
+      det = lista(c.items.map((i) => `${esc(i[0])}: <b>${esc(i[1])}</b>`));
+    } else if (h.id === "gym") {
+      titulo = `Gym · ${esc(RUTINA[ses].nombre)}`;
+      det = lista(RUTINA[ses].ejercicios.map((e) => esc(e.n))) + `<button class="btn sec small" onclick="go('gym')" style="width:100%">Abrir la rutina</button>`;
+    } else if (h.id === "prep") {
+      titulo = "Preparar lo de mañana";
+      det = (dow === 0 ? `<p class="small" style="color:var(--warn);margin:0 0 6px">Hoy es domingo: primero los pasos del domingo (Más → Preparación).</p>` : "") +
+        pasosNoche(W).map(([t, ps]) => `<div class="paso-t">${esc(t)}</div>${lista(ps.map(esc))}`).join("");
+    }
+    html += fila(h.id, h.hora, titulo, d.checks[h.id], det, `data-check="${h.id}"`);
   });
-  html += `<button class="check ${d.creatina ? "done" : ""}" id="creatina"><span class="time">💊</span><span class="ttl">Creatina<span class="sub">${esc(PLAN.creatina)}, a cualquier hora (por ejemplo, en el batido)</span></span><span class="box">${d.creatina ? "✓" : ""}</span></button>`;
+  html += fila("creatina", "💊", "Creatina", d.creatina, lista([`${esc(PLAN.creatina)}, a cualquier hora (por ejemplo, en el batido de la merienda).`]), `id="creatina"`);
   html += `</div>`;
 
   const tip = TIPS[(daysBetween("2026-01-01", k) % TIPS.length + TIPS.length) % TIPS.length];
-  html += `<div class="card"><h2>💡 Consejo del día</h2><b>${esc(tip.t)}</b><p style="margin:6px 0">${esc(tip.d)}</p><div class="muted small">Fuente: ${esc(tip.f)}</div></div>`;
+  html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">💡 Consejo del día</summary><b>${esc(tip.t)}</b><p style="margin:6px 0">${esc(tip.d)}</p><div class="muted small">Fuente: ${esc(tip.f)}</div></details>`;
   v.innerHTML = html;
 
   $$("[data-check]", v).forEach((b) => b.addEventListener("click", () => {
@@ -380,6 +398,11 @@ ROUTES.hoy = (v) => {
     d.checks[id] = !d.checks[id]; save(); keepScroll(render);
   }));
   $("#creatina", v).addEventListener("click", () => { d.creatina = !d.creatina; save(); keepScroll(render); });
+  $$("[data-open]", v).forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.open, det = $(`[data-det="${id}"]`, v), ab = !abiertos.has(id);
+    if (ab) abiertos.add(id); else abiertos.delete(id);
+    det.classList.toggle("hidden", !ab); b.textContent = ab ? "▾" : "▸"; b.setAttribute("aria-expanded", ab);
+  }));
   if (vozMsg) {
     $("#voz-oir", v).addEventListener("click", () => hablar(vozMsg));
     $("#voz-off", v).addEventListener("click", () => { S.settings.vozOff = !S.settings.vozOff; save(); if (S.settings.vozOff) try { speechSynthesis.cancel(); } catch {} keepScroll(render); });
@@ -489,9 +512,17 @@ ROUTES.gym = (v) => {
     $(`[data-add]`, card).addEventListener("click", () => { st.sets.push({ w: "", r: "", ok: false }); save(); keepScroll(render); });
     $(`[data-rest]`, card).addEventListener("click", () => startTimer(ej.d));
     $(`[data-alt]`, card).addEventListener("click", () => {
-      const opts = [null, ...ej.alt];
-      modal(`<h2>Cambiar ejercicio</h2><p class="muted small">Opciones seguras para la muñeca. El registro de cada variante se guarda aparte.</p>
-        <div class="menu-list">${opts.map((o, i) => `<button data-pick="${i}"><span class="ic">${(st.alt || null) === o ? "●" : "○"}</span><span>${esc(o || ej.n)}${o ? "" : "<small>Original del plan</small>"}</span></button>`).join("")}</div>
+      const base = (x) => x.toLowerCase().replace(/\s*\(.*?\)\s*/g, " ").replace(/,.*$/, "").trim();
+      const vistos = new Set([base(ej.n), ...ej.alt.map(base)]);
+      const mus = MUSCULO[ej.id];
+      const mas = [];
+      if (mus) Object.values(RUTINA).forEach((r) => r.ejercicios.forEach((e) => { if (MUSCULO[e.id] !== mus) return; [e.n, ...e.alt].forEach((x) => { const b = base(x); if (!vistos.has(b)) { vistos.add(b); mas.push(x); } }); }));
+      const opts = [null, ...ej.alt, ...mas];
+      const boton = (o, i) => `<button data-pick="${i}"><span class="ic">${(st.alt || null) === o ? "●" : "○"}</span><span>${esc(o || ej.n)}${o ? "" : "<small>Predeterminado del plan</small>"}</span></button>`;
+      modal(`<h2>Cambiar ejercicio</h2><p class="muted small" style="margin-top:0">Elige el que quieras. El registro de cada uno se guarda aparte.</p>
+        <div class="menu-list">${boton(null, 0)}</div>
+        <h3>Recomendados para tu muñeca</h3><div class="menu-list">${ej.alt.map((o, j) => boton(o, j + 1)).join("")}</div>
+        ${mas.length ? `<h3>Más ejercicios de ${esc(mus.toLowerCase())}</h3><div class="menu-list">${mas.map((o, j) => boton(o, ej.alt.length + 1 + j)).join("")}</div>` : ""}
         <button class="btn sec" onclick="closeModal()">Cancelar</button>`);
       $$("[data-pick]", $("#modal")).forEach((pb) => pb.addEventListener("click", () => {
         st.alt = opts[pb.dataset.pick]; st.sets = st.sets.map(() => ({ w: "", r: "", ok: false })); save(); closeModal(); keepScroll(render);
@@ -564,7 +595,7 @@ ROUTES.comida = (v) => {
   const h = location.hash.split("/")[1];
   const sel = h != null ? Number(h) : semanaMenu();
   const W = semanaAjustada(sel); const tot = totales(W.comidas);
-  let html = `<div class="banner info"><b>${esc(MENU.titulo)}</b>: almuerzo siempre con pechuga y cena siempre con cerdo. Cada semana comes lo mismo los 7 días; de una semana a otra cambian la papa o el boniato del almuerzo y la merienda. La carne, el arroz y la papa se pesan en crudo. Próximo menú: ${esc(MENU.proximoCambio)}.</div>`;
+  let html = `<div class="banner info">Los 7 días de la semana comes exactamente lo mismo: mismas cantidades y mismas calorías. Guíate por esta pantalla. Todo se pesa en crudo.</div>`;
   html += `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="card"><h2>${esc(W.nombre)}</h2><div class="row between"><div><div class="muted small">Cada día</div><div class="stat">${tot.k.toLocaleString("es")} kcal</div></div>
     <div style="text-align:right"><div class="muted small">Proteína</div><div class="stat">${tot.p} g</div></div></div>
@@ -576,11 +607,12 @@ ROUTES.comida = (v) => {
       ${c.items.map((it) => `<tr><td>${esc(it[0])}</td><td>${esc(it[1])}</td><td class="r">${it[2]}</td><td class="r">${it[3]}</td></tr>`).join("")}
       <tr class="tot"><td>Total</td><td></td><td class="r">${t.k}</td><td class="r">${t.p} g</td></tr></table></div>`;
   });
-  html += `<button class="btn" onclick="go('prep/${sel}')">🥡 Qué preparar y cuándo</button><div style="height:12px"></div>`;
-  html += `<div class="card"><h2>🔬 Por qué este menú</h2>${MENU.porQue.map((p) => `<div class="tip"><b>${esc(p[0])}</b>${esc(p[1])}<div class="src">Fuente: ${esc(p[2])}</div></div>`).join("")}<p class="muted small">Calorías y proteína de cada alimento: USDA FoodData Central (pueden variar ±10 % según la marca).</p></div>`;
+  html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🌙 Qué dejar listo cada noche</summary>${pasosNoche(W).map(([t, ps]) => `<div class="paso-t">${esc(t)}</div><ol class="pasos">${ps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`).join("")}
+    <button class="btn sec small" onclick="go('prep/${sel}')" style="width:100%">Ver también lo del domingo</button></details>`;
+  html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🔬 Por qué este menú</summary>${MENU.porQue.map((p) => `<div class="tip"><b>${esc(p[0])}</b>${esc(p[1])}<div class="src">Fuente: ${esc(p[2])}</div></div>`).join("")}<p class="muted small">Calorías y proteína de cada alimento: USDA FoodData Central (pueden variar ±10 % según la marca).</p></details>`;
   if (MENU.nota) html += `<div class="banner">${esc(MENU.nota)}</div>`;
-  html += `<div class="card"><h2>🔁 Intercambios</h2><p class="muted small">Si un día te falta algo, cámbialo por otro del mismo grupo y sigues dentro del plan.</p>
-    ${MENU.intercambios.map((g) => `<h3>${esc(g.grupo)}</h3><div class="row wrap" style="gap:6px">${g.opciones.map((o) => `<span class="pill">${esc(o)}</span>`).join("")}</div>`).join("")}</div>`;
+  html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🔁 Si te falta algo (intercambios)</summary><p class="muted small">Cámbialo por otro del mismo grupo y sigues dentro del plan.</p>
+    ${MENU.intercambios.map((g) => `<h3>${esc(g.grupo)}</h3><div class="row wrap" style="gap:6px">${g.opciones.map((o) => `<span class="pill">${esc(o)}</span>`).join("")}</div>`).join("")}</details>`;
   html += `<button class="btn sec" onclick="go('compras/${sel}')">🛒 Lista de compras de esta semana</button>`;
   v.innerHTML = html;
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "comida/" + b.dataset.sem; }));
@@ -741,7 +773,7 @@ ROUTES.prep = (v) => {
   html += `<div class="card"><h2>📅 Domingo (después de la compra, ~40 min)</h2>`;
   PREP.domingo.forEach((p, i) => { const on = HD[i]; html += `<button class="check ${on ? "done" : ""}" data-p="${i}"><span class="time">${i + 1}</span><span class="ttl">${esc(prepTexto(p, W))}</span><span class="box">${on ? "✓" : ""}</span></button>`; });
   html += `</div>`;
-  html += `<div class="card"><h2>🌙 Cada noche, después del gym (~20 min)</h2><p class="muted small" style="margin-top:0">Haces la cena de hoy y dejas listo todo lo de mañana.</p>${PREP.noche.map(([t, pasos]) => `<h3>${esc(t)}</h3><ul style="padding-left:20px;margin:0 0 6px">${pasos.map((x) => `<li style="margin-bottom:6px">${esc(prepTexto(x, W))}</li>`).join("")}</ul>`).join("")}</div>`;
+  html += `<div class="card"><h2>🌙 Cada noche, después del gym (~20 min)</h2><p class="muted small" style="margin-top:0">Haces la cena de hoy y dejas listo todo lo de mañana.</p>${pasosNoche(W).map(([t, pasos]) => `<h3>${esc(t)}</h3><ul style="padding-left:20px;margin:0 0 6px">${pasos.map((x) => `<li style="margin-bottom:6px">${esc(prepTexto(x, W))}</li>`).join("")}</ul>`).join("")}</div>`;
   html += `<div class="card"><h2>🧂 Sabor sin calorías</h2><p class="muted small" style="margin-top:0">Ideas para que la comida sepa bien sin sumar calorías.</p>${PREP.sabor.map((x) => `<div class="tip"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}</div>`;
   html += `<div class="card"><h2>☀️ Por la mañana (2 min)</h2><p>${esc(PREP.manana)}</p><h2>🕒 Almuerzo</h2><p>${esc(PREP.almuerzo)}</p></div>`;
   v.innerHTML = html;

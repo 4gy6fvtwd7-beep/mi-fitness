@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.6.3";
+const APP_VERSION = "1.7.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -32,6 +32,16 @@ const HORARIO = [
 // dia: 0=domingo ... 6=sábado. descanso en segundos.
 // Gramos de arroz crudo de la cena con las calorías del plan (la app lo ajusta si cambias las calorías).
 const ARROZ_BASE = 125;
+
+const MUSCULO = {
+  press_pecho_maq: "Pecho", press_incl_maq: "Pecho", press_pecho_b: "Pecho", pec_deck: "Pecho",
+  jalon_neutro: "Espalda", remo_apoyo: "Espalda", remo_polea_baja: "Espalda", pullover_polea: "Espalda",
+  lat_polea: "Hombro", lat_maq: "Hombro", press_hombro_maq: "Hombro",
+  triceps_cuerda: "Tríceps", triceps_maq: "Tríceps", curl_martillo_cuerda: "Bíceps", curl_manc: "Bíceps",
+  hack: "Cuádriceps", ext_cuad: "Cuádriceps", prensa: "Cuádriceps", bulgara_smith: "Cuádriceps",
+  rdl_mancuernas: "Femoral", femoral_sentado: "Femoral", femoral_acostado: "Femoral", hip_thrust: "Glúteo",
+  gemelos_maq: "Gemelos", gemelos_sentado: "Gemelos", crunch_maq: "Abdomen", elev_piernas: "Abdomen",
+};
 
 const RUTINA = {
   TA: { nombre: "Torso A", dia: 1, ejercicios: [
@@ -127,15 +137,15 @@ const A = {
   vegetales: ["Vegetales California congelados (brócoli, coliflor, zanahoria), al microondas", "150 g", 45, 3],
 };
 const DES = { nombre: "Desayuno", hora: "5:30", items: [A.huevosDuros, A.panDesayuno, A.guineo, A.cafe] };
-const MER_ATUN = { nombre: "Merienda: sándwich de atún + whey", hora: "9:15", items: [A.panMerienda, A.atun, A.mayo, A.whey, A.guineo] };
-const MER_SARD = { nombre: "Merienda: sándwich de sardinas + whey", hora: "9:15", items: [A.panMerienda, A.sardinas, A.whey, A.guineo] };
+const MER_ATUN = { nombre: "Merienda: sándwich de atún + whey", hora: "9:15", items: [A.panMerienda, A.atun, A.mayo, A.whey] };
+const MER_SARD = { nombre: "Merienda: sándwich de sardinas + whey", hora: "9:15", items: [A.panMerienda, A.sardinas, A.whey] };
 // sabor = true: pico de gallo en el almuerzo y mostaza + salsa picante en la cena (semanas 2–4)
 function semana(nombre, carbCena, merienda, sabor = false) {
   return { nombre, carbCena, merienda, sabor,
     comidas: [
       DES,
       merienda === "atun" ? MER_ATUN : MER_SARD,
-      { nombre: `Almuerzo: pechuga, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A.pechuga, A[carbCena], A.vegAlm, sabor ? A.pico : A.tomate, A.oliva5] },
+      { nombre: `Almuerzo: pechuga, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A.pechuga, A[carbCena], A.vegAlm, sabor ? A.pico : A.tomate, A.oliva5, A.guineo] },
       { nombre: `Cena: cerdo${sabor ? " con mostaza" : ""}, arroz, frijoles y vegetales`, hora: "20:00", items: [A.cerdo, A.arroz, A.frijoles, A.vegetales, A.oliva10, ...(sabor ? [A.mostaza] : [])] },
     ] };
 }
@@ -187,26 +197,34 @@ const PREP = {
   // Cada noche: [título, [pasos]]
   noche: [
     ["1. Del congelador a la nevera", [
-      "2 bolsitas: 1 C (la cena de mañana) y 1 P (el almuerzo de pasado mañana). Así cada bolsita pasa un día entero descongelándose en la nevera.",
-      "Sábado: saca solo 1 C (la cena del domingo). La pechuga del lunes sale de la compra del domingo.",
+      "1 bolsita de cerdo (C) → tu cena de mañana.",
+      "1 bolsita de pechuga (P) → tu almuerzo de pasado mañana.",
+      "El sábado saca solo 1 C (la cena del domingo).",
     ]],
-    ["2. Cocina todo a la vez (~20 min)", [
-      "Arroz: 1 porción ya pesada del domingo ({ARROZ} g crudo, ≈{ARROZC} g cocido). Es para tu cena de hoy.",
-      "Sartén con aceite en spray: las 2 bolsitas que ya están descongeladas en la nevera: 1 C (200 g, tu cena) y 1 P (200 g, el almuerzo de mañana).",
-      "Microondas: 350 g de {C} (el almuerzo de mañana) y 250 g de vegetales California congelados: 150 g para tu cena y 100 g para el táper de mañana.",
+    ["2. Pon a cocinar (todo a la vez, ~20 min)", [
+      "Olla: 1 porción de arroz del domingo ({ARROZ} g crudo) → tu cena.",
+      "Sartén con aceite en spray: la bolsita de cerdo de la nevera (200 g) → tu cena.",
+      "En la misma sartén: la bolsita de pechuga de la nevera (200 g) → almuerzo de mañana.",
+      "Microondas: 350 g de {C} → almuerzo de mañana.",
+      "Microondas: 250 g de vegetales California → 150 g para tu cena y 100 g para mañana.",
       "Solo domingo y miércoles: hierve los huevos (domingo 9, miércoles 12).",
     ]],
-    ["3. Tu cena de ahora", [
-      "El cerdo + el arroz + 120 g de frijoles negros de lata (escurridos y enjuagados; 1 lata da para 2 días: la otra mitad, tapada en la nevera) + los 150 g de vegetales, con 10 g de aceite de oliva en crudo por encima.{MOSTAZA}",
+    ["3. Sirve tu cena", [
+      "El cerdo + el arroz + los 150 g de vegetales.",
+      "120 g de frijoles de lata, escurridos y enjuagados (media lata; la otra mitad, tapada en la nevera para mañana).",
+      "Por encima: 10 g de aceite de oliva (2 cucharaditas).",
+      "{MOSTAZA}",
     ]],
     ["4. Deja listo lo de mañana", [
       "Táper del almuerzo: la pechuga + la {C} + 100 g de vegetales.",
       "{TOMATE}",
-      "Merienda: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto, con 1 guineo. Echa 30 g de whey en el shaker seco.",
+      "Junto al táper: 1 guineo.",
+      "Merienda: sándwich con 2 rebanadas de pan + {MERIENDA}, envuelto.",
+      "Shaker: 30 g de whey, seco. El agua se la echas a las 9:15.",
     ]],
   ],
   manana: "Por la mañana no cocinas: 3 huevos duros, 3 rebanadas de pan, 1 guineo y café con 240 ml de leche y Splenda o stevia.",
-  almuerzo: "A las 15:00: calienta el táper 2 minutos. El tomate (o el pico de gallo) va frío; échale los 5 g de aceite de oliva por encima, junto con los vegetales.",
+  almuerzo: "A las 15:00: calienta el táper 2 minutos. El tomate (o el pico de gallo) va frío, con los 5 g de aceite de oliva por encima. De postre, el guineo.",
   sabor: [
     ["Para la pechuga y el cerdo", "Ajo en polvo, cebolla en polvo, comino, orégano, pimentón (paprika), pimienta, adobo, sazón, mojo criollo de botella, jugo de limón o de naranja agria. Déjalos en la bolsa desde el domingo: se marinan solos."],
     ["Para el arroz", "Cocínalo con 1 cubito de caldo de pollo o 1 sobre de sazón en el agua, o con ajo y una hoja de laurel."],
@@ -222,7 +240,7 @@ const PREP = {
 const BASE = [
   ["Huevos", "2 docenas (24)", "21 desayunos", "$5–6"],
   ["Pan Nature's Own 100% integral", "Paquete doble (2 panes de 20 oz)", "35 rebanadas: desayunos y meriendas", "$6"],
-  ["Guineos", "14", "1 en el desayuno y 1 en la merienda", "$3"],
+  ["Guineos", "14", "1 en el desayuno y 1 en el almuerzo", "$3"],
   ["Leche descremada", "½ galón", "240 ml al día", "$2,50–3"],
   ["Arroz blanco", "1 bolsa de 2 lb (907 g)", "875 g para 7 cenas", "$2–2,50"],
   ["Frijoles negros de lata, simples, sin condimentar (15,5 oz; por ejemplo Goya Black Beans)", "4 latas", "7 cenas de 120 g", "$4"],
@@ -260,8 +278,8 @@ function prepTexto(t, w) {
   const g = typeof arrozG === "function" ? arrozG() : ARROZ_BASE;
   return t.replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
     .replace("{MERIENDA}", w.merienda === "atun" ? "1 lata de atún escurrido y 15 g de mayonesa light" : "1 lata de sardinas")
-    .replace("{MOSTAZA}", w.sabor ? " Encima del cerdo: 10 g de mostaza y salsa picante a gusto." : "")
-    .replace("{TOMATE}", w.sabor ? "Pico de gallo, en un recipiente aparte: pica 100 g de tomate + 20 g de cebolla + 5 g de cilantro, con el jugo de ½ limón y sal." : "Aparte, sin cortar: 1 tomate mediano (≈100 g). Se corta al comer, con limón y 5 g de aceite de oliva.");
+    .replace("{MOSTAZA}", w.sabor ? "Encima del cerdo: 10 g de mostaza y salsa picante a gusto." : "")
+    .replace("{TOMATE}", w.sabor ? "Pico de gallo en un recipiente aparte: 100 g de tomate + 20 g de cebolla + 5 g de cilantro, picados, con el jugo de ½ limón y sal." : "Aparte, sin cortar: 1 tomate mediano (≈100 g). Lo cortas al comer.");
 }
 
 // ---------------- APRENDE (consejos basados en evidencia) ----------------
