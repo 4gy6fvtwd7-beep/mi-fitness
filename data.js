@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.7.2";
+const APP_VERSION = "1.8.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -187,41 +187,63 @@ const MENU = {
 // ---------------- PREPARACIÓN (sin recetas: qué hacer y en cuántas porciones) ----------------
 // {P} = la proteína de la semana, {C} = papa o boniato, {M} = merienda
 const PREP = {
+  // Cocina grande 2 veces por semana (domingo y miércoles). La carne y la papa cocinadas duran hasta 4 días en la nevera.
+  desde: "2026-12-13",
   domingo: [
     "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
-    "Esta noche cocina: pechuga 1 bolsita + {C} 350 g → almuerzo del lunes.",
-    "Nevera, sin congelar: cerdo 1 bolsita (cena del lunes) + pechuga 1 bolsita (almuerzo del martes).",
-    "Congelador: las otras 11 bolsitas (5 P y 6 C).",
+    "Congelador: pechuga 4 bolsitas + cerdo 5 bolsitas.",
+    "Cocina: pechuga 3 bolsitas (600 g) + cerdo 2 bolsitas (400 g).",
+    "Cocina: {C} 1.050 g (crudo).",
+    "Cocina: vegetales 600 g.",
+    "Huevos: hierve 9.",
+    "Tápers de almuerzo (lunes, martes y miércoles), 3: pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g.",
+    "Tápers de cena (lunes y martes), 2: cerdo 1 bolsita + vegetales 150 g.",
     "Arroz: 7 bolsitas de {ARROZ} g (crudo), en la despensa.",
-    "Cena de hoy: el cerdo que sacaste el sábado.",
-    "Huevos: hierve 9 (desayunos de lunes a miércoles).",
-    "Después haz los pasos 2, 3 y 4 de \"Cada noche\". Hoy no sacas nada del congelador.",
   ],
-  // Cada noche: [título, [pasos]]
+  martes: [
+    "Del congelador a la nevera: pechuga 4 bolsitas + cerdo 5 bolsitas (para la cocina de mañana).",
+  ],
+  miercoles: [
+    "Cocina: pechuga 4 bolsitas (800 g) + cerdo 5 bolsitas (1.000 g).",
+    "Cocina: {C} 1.400 g (crudo).",
+    "Cocina: vegetales 1.150 g.",
+    "Huevos: hierve 12.",
+    "Tu cena de hoy: cerdo 1 bolsita + vegetales 150 g.",
+    "Tápers de almuerzo (jueves a domingo), 4: pechuga 1 bolsita + {C} ¼ del total + vegetales 100 g.",
+    "Tápers de cena (jueves a domingo), 4: cerdo 1 bolsita + vegetales 150 g.",
+  ],
+  // Semana de cambio (8 al 12 de diciembre de 2026): [título, pasos] por fecha
+  transicion: {
+    "2026-12-08": ["Hoy: cocina grande", [
+      "Descongela rápido (bolsa cerrada en agua fría, 30–45 min): cerdo 3 bolsitas + pechuga 3 bolsitas.",
+      "Cocina: cerdo 4 bolsitas (800 g) + pechuga 4 bolsitas (800 g).",
+      "Cocina: papa 1.400 g (crudo).",
+      "Cocina: vegetales 1.000 g.",
+      "Tu cena de hoy: cerdo 1 bolsita + vegetales 150 g.",
+      "Tápers de almuerzo (miércoles a sábado), 4: pechuga 1 bolsita + papa ¼ del total + vegetales 100 g.",
+      "Tápers de cena (miércoles a viernes), 3: cerdo 1 bolsita + vegetales 150 g.",
+    ]],
+    "2026-12-09": ["Hoy", ["Huevos: hierve 12."]],
+    "2026-12-11": ["Hoy: del congelador a la nevera", ["Cerdo 2 bolsitas + pechuga 1 bolsita (para cocinar mañana)."]],
+    "2026-12-12": ["Hoy: cocina", [
+      "Cocina: cerdo 2 bolsitas + pechuga 1 bolsita.",
+      "Cocina: papa 350 g (crudo).",
+      "Cocina: vegetales 400 g.",
+      "Tu cena de hoy: cerdo 1 bolsita + vegetales 150 g.",
+      "Táper de almuerzo (domingo): pechuga 1 bolsita + papa 350 g + vegetales 100 g.",
+      "Táper de cena (domingo): cerdo 1 bolsita + vegetales 150 g.",
+    ]],
+  },
+  // Todas las noches (también los días de cocina grande)
   noche: [
-    ["1. Del congelador a la nevera", [
-      "Cerdo: 1 bolsita → cena de mañana.",
-      "Pechuga: 1 bolsita → almuerzo de pasado mañana.",
-      "Sábado: solo el cerdo.",
-    ]],
-    ["2. Cocina", [
-      "Arroz: {ARROZ} g (crudo) → tu cena.",
-      "Cerdo: 200 g → tu cena.",
-      "Pechuga: 200 g → almuerzo de mañana.",
-      "{CC}: 350 g → almuerzo de mañana.",
-      "Vegetales: 250 g → 150 g tu cena + 100 g mañana.",
-      "Huevos (solo domingo y miércoles): domingo 9, miércoles 12.",
-    ]],
-    ["3. Tu cena", [
-      "Cerdo: 200 g.",
-      "Arroz: {ARROZ} g (crudo).",
+    ["Tu cena", [
+      "Arroz: {ARROZ} g (crudo), recién hecho.",
       "Frijoles negros: 120 g (media lata, escurridos).",
-      "Vegetales: 150 g.",
+      "Cerdo + vegetales (del táper, o recién hechos si hoy cocinaste).",
       "Aceite de oliva: 10 g.",
       "{MOSTAZA}",
     ]],
-    ["4. Deja listo lo de mañana", [
-      "Táper: pechuga 200 g + {C} 350 g + vegetales 100 g.",
+    ["Deja listo lo de mañana", [
       "{TOMATE}",
       "Platanito: 120 g (sin cáscara).",
       "Merienda: pan integral 2 rebanadas + {MERIENDA}.",
@@ -229,7 +251,7 @@ const PREP = {
     ]],
   ],
   manana: "Desayuno: huevos duros 3 + pan integral 3 rebanadas + platanito 120 g + café con 240 ml de leche y Splenda.",
-  almuerzo: "15:00: calienta el táper 2 minutos. Tomate aparte con aceite de oliva 5 g. Platanito de postre.",
+  almuerzo: "15:00: calienta el táper de almuerzo 2 minutos. Tomate aparte con aceite de oliva 5 g. Platanito de postre.",
   sabor: [
     ["Para la pechuga y el cerdo", "Ajo en polvo, cebolla en polvo, comino, orégano, pimentón (paprika), pimienta, adobo, sazón, mojo criollo de botella, jugo de limón o de naranja agria. Déjalos en la bolsa desde el domingo: se marinan solos."],
     ["Para el arroz", "Cocínalo con 1 cubito de caldo de pollo o 1 sobre de sazón en el agua, o con ajo y una hoja de laurel."],
