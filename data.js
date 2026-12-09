@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.9.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -174,7 +174,7 @@ const MENU = {
     ["Endulzantes sin calorías", "Splenda y stevia están aprobados por la FDA. Cambiar azúcar por endulzante ayuda un poco a controlar el peso. La OMS (2023) no los recomienda como estrategia principal, así que úsalos con moderación (café y leche).", "Rogers et al. 2016; Laviada-Molina et al. 2020; OMS 2023"],
     ["Vegetales en el almuerzo y la cena", "100 g de vegetales y 1 tomate al mediodía y 150 g de vegetales en la cena: unas 3 porciones al día más la fruta. Más fibra, vitaminas y saciedad con muy pocas calorías.", "OMS; Aune et al. 2017; Reynolds et al. 2019"],
     ["Aceite en spray para cocinar", "El spray marca \"0 kcal\" porque una ráfaga de 1/3 de segundo tiene menos de 5 kcal. Usado así, apenas suma. Si echas mucho rato, sí suma.", "Etiquetado FDA (21 CFR 101.9)"],
-    ["Comida hecha el día antes", "El almuerzo se cocina la noche anterior y se come en menos de 24 h: muy por debajo de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz se cocina y se come esa misma noche. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
+    ["Cocina grande 3 veces por semana", "Cocinas domingo, miércoles y viernes. Lo más viejo que comes tiene 3 días: dentro de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz se cocina y se come esa misma noche. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
   ],
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
@@ -187,41 +187,58 @@ const MENU = {
 // ---------------- PREPARACIÓN (sin recetas: qué hacer y en cuántas porciones) ----------------
 // {P} = la proteína de la semana, {C} = papa o boniato, {M} = merienda
 const PREP = {
-  // Cocina grande 2 veces por semana (domingo y miércoles). La carne y la papa cocinadas duran hasta 4 días en la nevera.
+  // Cocina grande 3 veces por semana (domingo, miércoles y viernes: días sin gym). Máx. 6 tápers a la vez.
+  // Lo más viejo que se come tiene 3 días: dentro de los 3–4 días que aguanta la comida cocinada en la nevera.
   desde: "2026-12-13",
   domingo: [
     "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
-    "Al congelador: pechuga 4 bolsitas + cerdo 5 bolsitas.",
+    "Al congelador: pechuga 4 bolsitas + cerdo 4 bolsitas.",
     "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
     "COCINA TODO JUNTO:",
     "• Pechuga: 3 bolsitas (600 g)",
-    "• Cerdo: 2 bolsitas (400 g)",
+    "• Cerdo: 3 bolsitas (600 g)",
     "• {CC}: 1.050 g (crudo)",
-    "• Vegetales: 600 g",
+    "• Vegetales: 750 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
     "• Frijoles negros: 120 g",
     "• Huevos: 9",
-    "TU CENA DE HOY: el táper de cena del domingo + el arroz + los frijoles + aceite de oliva 10 g.",
-    "EN TÁPERS:",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
+    "LO DEMÁS EN TÁPERS:",
     "• 3 de almuerzo (lunes a miércoles): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
     "• 2 de cena (lunes y martes): cerdo 1 bolsita + vegetales 150 g",
   ],
   martes: [
-    "Del congelador a la nevera: pechuga 4 bolsitas + cerdo 5 bolsitas (para la cocina de mañana).",
+    "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
   ],
   miercoles: [
     "COCINA TODO JUNTO:",
-    "• Pechuga: 4 bolsitas (800 g)",
-    "• Cerdo: 5 bolsitas (1.000 g)",
-    "• {CC}: 1.400 g (crudo)",
-    "• Vegetales: 1.150 g",
+    "• Pechuga: 2 bolsitas (400 g)",
+    "• Cerdo: 2 bolsitas (400 g)",
+    "• {CC}: 700 g (crudo)",
+    "• Vegetales: 500 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
     "• Frijoles negros: 120 g",
     "• Huevos: 12",
     "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
-    "• 4 de almuerzo (jueves a domingo): pechuga 1 bolsita + {C} ¼ del total + vegetales 100 g",
-    "• 4 de cena (jueves a domingo): cerdo 1 bolsita + vegetales 150 g",
+    "• 2 de almuerzo (jueves y viernes): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
+    "• 1 de cena (jueves): cerdo 1 bolsita + vegetales 150 g",
+  ],
+  jueves: [
+    "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
+  ],
+  viernes: [
+    "COCINA TODO JUNTO:",
+    "• Pechuga: 2 bolsitas (400 g)",
+    "• Cerdo: 2 bolsitas (400 g)",
+    "• {CC}: 700 g (crudo)",
+    "• Vegetales: 500 g",
+    "• Arroz: 1 bolsita ({ARROZ} g crudo)",
+    "• Frijoles negros: 120 g",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
+    "LO DEMÁS EN TÁPERS:",
+    "• 2 de almuerzo (sábado y domingo): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
+    "• 1 de cena (sábado): cerdo 1 bolsita + vegetales 150 g",
   ],
   // Semana de cambio (8 al 12 de diciembre de 2026): [título, pasos] por fecha
   transicion: {
@@ -240,19 +257,19 @@ const PREP = {
       "• 3 de cena (miércoles a viernes): cerdo 1 bolsita + vegetales 150 g",
     ]],
     "2026-12-09": ["Hoy", ["Huevos: hierve 12."]],
-    "2026-12-11": ["Hoy: del congelador a la nevera", ["Cerdo 2 bolsitas + pechuga 1 bolsita (para cocinar mañana)."]],
-    "2026-12-12": ["Hoy: cocina", [
+    "2026-12-10": ["Hoy: del congelador a la nevera", ["Cerdo 1 bolsita + pechuga 1 bolsita (para cocinar mañana)."]],
+    "2026-12-11": ["Hoy: cocina", [
       "COCINA TODO JUNTO:",
-      "• Cerdo: 2 bolsitas (400 g)",
+      "• Cerdo: 1 bolsita (200 g)",
       "• Pechuga: 1 bolsita (200 g)",
       "• Papa: 350 g (crudo)",
-      "• Vegetales: 400 g",
+      "• Vegetales: 250 g",
       "• Arroz: {ARROZ} g (crudo)",
       "• Frijoles negros: 120 g",
-      "SEPARA TU CENA DE ESTA NOCHE: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
-      "LO DEMÁS EN TÁPERS:",
+      "TU CENA DE HOY: el táper de cena del viernes + el arroz + los frijoles + aceite de oliva 10 g.",
+      "EN TÁPERS:",
       "• 1 de almuerzo (domingo): pechuga 1 bolsita + papa 350 g + vegetales 100 g",
-      "• 1 de cena (domingo): cerdo 1 bolsita + vegetales 150 g",
+      "• 1 de cena (sábado): cerdo 1 bolsita + vegetales 150 g",
     ]],
   },
   // Todas las noches (también los días de cocina grande)
