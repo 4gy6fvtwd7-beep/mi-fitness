@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.10.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -34,7 +34,7 @@ const HORARIO = [
 const ARROZ_BASE = 125;
 
 const MUSCULO = {
-  press_pecho_maq: "Pecho", press_incl_maq: "Pecho", press_pecho_b: "Pecho", pec_deck: "Pecho",
+  press_pecho_maq: "Pecho", press_incl_maq: "Pecho", press_pecho_b: "Pecho", pec_deck: "Pecho", press_declinado: "Pecho",
   jalon_neutro: "Espalda", remo_apoyo: "Espalda", remo_polea_baja: "Espalda", pullover_polea: "Espalda",
   lat_polea: "Hombro", lat_maq: "Hombro", press_hombro_maq: "Hombro",
   triceps_cuerda: "Tríceps", triceps_maq: "Tríceps", curl_martillo_cuerda: "Bíceps", curl_manc: "Bíceps",
@@ -60,7 +60,7 @@ const RUTINA = {
     { id: "curl_martillo_cuerda", n: "Curl martillo en polea con cuerda", s: 2, r: [10, 15], d: 75,
       alt: ["Curl de bíceps con mancuernas", "Curl martillo con mancuernas", "Curl en máquina predicador", "Curl en polea con tobillera (sin agarre)"] },
   ]},
-  PA: { nombre: "Pierna A", dia: 2, ejercicios: [
+  PA: { nombre: "Pierna A", dia: 3, ejercicios: [
     { id: "hack", n: "Sentadilla hack (o prensa)", s: 3, r: [6, 10], d: 180,
       alt: ["Prensa de piernas", "Sentadilla en Smith"] },
     { id: "rdl_mancuernas", n: "Peso muerto rumano con mancuernas y correas", s: 3, r: [8, 10], d: 150,
@@ -74,17 +74,17 @@ const RUTINA = {
     { id: "crunch_maq", n: "Crunch en máquina", s: 3, r: [10, 15], d: 75,
       alt: ["Crunch inverso en banco", "Crunch en el suelo con disco en el pecho"] },
   ]},
-  TB: { nombre: "Torso B", dia: 4, ejercicios: [
+  TB: { nombre: "Torso B", dia: 5, ejercicios: [
     { id: "press_hombro_maq", n: "Press de hombro en máquina, agarre neutro", s: 3, r: [6, 10], d: 150,
       alt: ["Press de hombro en Smith con muñequera rígida", "Elevaciones laterales extra en máquina"] },
     { id: "remo_polea_baja", n: "Remo en polea baja sentado, agarre neutro, con correas", s: 3, r: [8, 12], d: 150,
       alt: ["Remo en máquina con apoyo en el pecho", "Remo a una mano en máquina con correa"] },
-    { id: "press_pecho_b", n: "Press de pecho inclinado o plano en máquina", s: 3, r: [8, 12], d: 120,
+    { id: "press_pecho_b", n: "Press de pecho plano en máquina, agarre neutro", s: 3, r: [8, 12], d: 120,
       alt: ["Aperturas en máquina (pec deck)", "Press en Smith con muñequera"] },
     { id: "pullover_polea", n: "Jalón o pullover en polea (otra variante)", s: 2, r: [10, 15], d: 90,
       alt: ["Jalón a una mano en polea con correa"] },
-    { id: "pec_deck", n: "Aperturas en máquina (pec deck)", s: 2, r: [12, 15], d: 75,
-      alt: ["Cruce de poleas con tobilleras"] },
+    { id: "press_declinado", n: "Press declinado en máquina, agarre neutro (pecho bajo)", s: 3, r: [8, 12], d: 120,
+      alt: ["Press declinado en Smith con muñequera rígida", "Aperturas en máquina (pec deck)"] },
     { id: "lat_maq", n: "Elevaciones laterales en máquina", s: 2, r: [12, 20], d: 75,
       alt: ["Elevaciones laterales en polea con tobillera"] },
     { id: "curl_manc", n: "Curl de bíceps con mancuernas (sentado, muñeca recta)", s: 2, r: [10, 15], d: 75,
@@ -174,7 +174,7 @@ const MENU = {
     ["Endulzantes sin calorías", "Splenda y stevia están aprobados por la FDA. Cambiar azúcar por endulzante ayuda un poco a controlar el peso. La OMS (2023) no los recomienda como estrategia principal, así que úsalos con moderación (café y leche).", "Rogers et al. 2016; Laviada-Molina et al. 2020; OMS 2023"],
     ["Vegetales en el almuerzo y la cena", "100 g de vegetales y 1 tomate al mediodía y 150 g de vegetales en la cena: unas 3 porciones al día más la fruta. Más fibra, vitaminas y saciedad con muy pocas calorías.", "OMS; Aune et al. 2017; Reynolds et al. 2019"],
     ["Aceite en spray para cocinar", "El spray marca \"0 kcal\" porque una ráfaga de 1/3 de segundo tiene menos de 5 kcal. Usado así, apenas suma. Si echas mucho rato, sí suma.", "Etiquetado FDA (21 CFR 101.9)"],
-    ["Cocina grande 3 veces por semana", "Cocinas domingo, miércoles y viernes. Lo más viejo que comes tiene 3 días: dentro de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz se cocina y se come esa misma noche. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
+    ["Cocina grande 3 veces por semana", "Cocinas domingo, martes y jueves (días sin gym). Lo más viejo que comes tiene 3 días: dentro de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz se cocina y se come esa misma noche. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
   ],
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
@@ -187,30 +187,30 @@ const MENU = {
 // ---------------- PREPARACIÓN (sin recetas: qué hacer y en cuántas porciones) ----------------
 // {P} = la proteína de la semana, {C} = papa o boniato, {M} = merienda
 const PREP = {
-  // Cocina grande 3 veces por semana (domingo, miércoles y viernes: días sin gym). Máx. 6 tápers a la vez.
+  // Cocina grande 3 veces por semana (domingo, martes y jueves: días sin gym). Máx. 5 tápers a la vez.
   // Lo más viejo que se come tiene 3 días: dentro de los 3–4 días que aguanta la comida cocinada en la nevera.
   desde: "2026-12-13",
   domingo: [
     "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
-    "Al congelador: pechuga 4 bolsitas + cerdo 4 bolsitas.",
+    "Al congelador: pechuga 5 bolsitas + cerdo 5 bolsitas.",
     "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
     "COCINA TODO JUNTO:",
-    "• Pechuga: 3 bolsitas (600 g)",
-    "• Cerdo: 3 bolsitas (600 g)",
-    "• {CC}: 1.050 g (crudo)",
-    "• Vegetales: 750 g",
+    "• Pechuga: 2 bolsitas (400 g)",
+    "• Cerdo: 2 bolsitas (400 g)",
+    "• {CC}: 700 g (crudo)",
+    "• Vegetales: 500 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
     "• Frijoles negros: 120 g",
     "• Huevos: 9",
     "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
     "LO DEMÁS EN TÁPERS:",
-    "• 3 de almuerzo (lunes a miércoles): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
-    "• 2 de cena (lunes y martes): cerdo 1 bolsita + vegetales 150 g",
+    "• 2 de almuerzo (lunes y martes): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
+    "• 1 de cena (lunes): cerdo 1 bolsita + vegetales 150 g",
   ],
-  martes: [
+  lunes: [
     "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
   ],
-  miercoles: [
+  martes: [
     "COCINA TODO JUNTO:",
     "• Pechuga: 2 bolsitas (400 g)",
     "• Cerdo: 2 bolsitas (400 g)",
@@ -221,24 +221,24 @@ const PREP = {
     "• Huevos: 12",
     "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
-    "• 2 de almuerzo (jueves y viernes): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-    "• 1 de cena (jueves): cerdo 1 bolsita + vegetales 150 g",
+    "• 2 de almuerzo (miércoles y jueves): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
+    "• 1 de cena (miércoles): cerdo 1 bolsita + vegetales 150 g",
+  ],
+  miercoles: [
+    "Del congelador a la nevera: pechuga 3 bolsitas + cerdo 3 bolsitas (para la cocina de mañana).",
   ],
   jueves: [
-    "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
-  ],
-  viernes: [
     "COCINA TODO JUNTO:",
-    "• Pechuga: 2 bolsitas (400 g)",
-    "• Cerdo: 2 bolsitas (400 g)",
-    "• {CC}: 700 g (crudo)",
-    "• Vegetales: 500 g",
+    "• Pechuga: 3 bolsitas (600 g)",
+    "• Cerdo: 3 bolsitas (600 g)",
+    "• {CC}: 1.050 g (crudo)",
+    "• Vegetales: 750 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
     "• Frijoles negros: 120 g",
     "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
-    "• 2 de almuerzo (sábado y domingo): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-    "• 1 de cena (sábado): cerdo 1 bolsita + vegetales 150 g",
+    "• 3 de almuerzo (viernes a domingo): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
+    "• 2 de cena (viernes y sábado): cerdo 1 bolsita + vegetales 150 g",
   ],
   // Semana de cambio (8 al 12 de diciembre de 2026): [título, pasos] por fecha
   transicion: {
