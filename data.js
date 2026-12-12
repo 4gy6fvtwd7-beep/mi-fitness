@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.2";
+const APP_VERSION = "1.11.3";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -136,7 +136,7 @@ const A = {
   oliva5: ["Aceite de oliva", "5 g", 44, 0],
   oliva10: ["Aceite de oliva", "10 g", 88, 0],
   papa: ["Papa", "350 g (crudo)", 270, 7],
-  boniato: ["Boniato", "350 g (crudo)", 300, 6],
+  boniato: ["Boniato", "315 g (crudo)", 270, 5],
   vegetales: ["Vegetales", "150 g", 45, 3],
 };
 const DES = { nombre: "Desayuno", hora: "5:30", items: [A.huevosDuros, A.panDesayuno, A.guineo, A.cafe] };
@@ -179,7 +179,7 @@ const MENU = {
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
     { grupo: "Vegetales (casi sin calorías)", opciones: ["150 g de vegetales congelados", "150 g de brócoli congelado", "150 g de habichuelas (judías verdes) congeladas", "Repollo, lechuga, tomate o pepino"] },
-    { grupo: "Carbohidrato (≈300 kcal)", opciones: ["100 g de arroz crudo", "350 g de papa cruda", "350 g de boniato crudo", "4 rebanadas de pan"] },
+    { grupo: "Carbohidrato (≈300 kcal)", opciones: ["100 g de arroz crudo", "350 g de papa cruda", "315 g de boniato crudo", "4 rebanadas de pan"] },
     { grupo: "Fruta (≈100 kcal)", opciones: ["1 platanito", "1 manzana grande", "1 naranja grande"] },
   ],
 };
@@ -265,7 +265,7 @@ const PREP = {
       "COCINA TODO JUNTO:",
       "• Pechuga: 3 bolsitas (600 g)",
       "• Cerdo: 3 bolsitas (600 g)",
-      "• Boniato: 1.050 g (crudo)",
+      "• Boniato: 945 g (crudo)",
       "• Vegetales: 750 g",
       "• Arroz: 1 bolsita ({ARROZ} g crudo)",
       "• Frijoles negros: 120 g",
@@ -322,7 +322,7 @@ const CARNES = [
   ["Pechuga de pollo sin hueso ni piel", "1,4 kg (3,1 lb)", "7 almuerzos de 200 g", "$8–10"],
   ["Lomo de cerdo sin hueso (pide que lo corten en bistecs)", "1,4 kg (3,1 lb)", "7 cenas de 200 g", "$7–9"],
 ];
-const carb = (c) => c === "papa" ? ["Papas", "2,5 kg (5,5 lb)", "7 almuerzos de 350 g", "$4–5"] : ["Boniatos", "2,5 kg (5,5 lb)", "7 almuerzos de 350 g", "$6–8"];
+const carb = (c) => c === "papa" ? ["Papas", "2,5 kg (5,5 lb)", "7 almuerzos de 350 g", "$4–5"] : ["Boniatos", "2,2 kg (4,9 lb)", "7 almuerzos de 315 g", "$5–7"];
 const mer = (m) => m === "atun" ? ["Atún en agua (5 oz)", "7 latas", "Meriendas", "$7"] : ["Sardinas en salsa de tomate (3,75 oz)", "7 latas", "Meriendas", "$8–10"];
 const COMPRAS = {
   tienda: "Presidente (carne al peso, paquetes pequeños)",
@@ -348,6 +348,8 @@ function prepTexto(t, w) {
   const g = typeof arrozG === "function" ? arrozG() : ARROZ_BASE;
   return t.replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
     .replace("{CC}", w.carbCena.charAt(0).toUpperCase() + w.carbCena.slice(1))
+    // el boniato tiene más calorías: 315 g por almuerzo en vez de 350 g
+    .replace("Boniato: 1.050 g", "Boniato: 945 g").replace("Boniato: 700 g", "Boniato: 630 g")
     .replace("{MERIENDA}", w.merienda === "atun" ? "atún 1 lata + mayonesa light 15 g" : "sardinas 1 lata")
     .replace("{MOSTAZA}", w.sabor ? "Mostaza: 10 g + salsa picante a gusto." : "")
     .replace("{MOSTAZA2}", w.sabor ? " Mostaza 10 g + salsa picante." : "")
