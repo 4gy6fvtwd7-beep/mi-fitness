@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.6";
+const APP_VERSION = "1.12.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -176,7 +176,7 @@ const MENU = {
     ["Endulzantes sin calorías", "Splenda y stevia están aprobados por la FDA. Cambiar azúcar por endulzante ayuda un poco a controlar el peso. La OMS (2023) no los recomienda como estrategia principal, así que úsalos con moderación (café y leche).", "Rogers et al. 2016; Laviada-Molina et al. 2020; OMS 2023"],
     ["Vegetales en el almuerzo y la cena", "100 g de vegetales y 1 tomate al mediodía y 150 g de vegetales en la cena: unas 3 porciones al día más la fruta. Más fibra, vitaminas y saciedad con muy pocas calorías.", "OMS; Aune et al. 2017; Reynolds et al. 2019"],
     ["Aceite en spray para cocinar", "El spray marca \"0 kcal\" porque una ráfaga de 1/3 de segundo tiene menos de 5 kcal. Usado así, apenas suma. Si echas mucho rato, sí suma.", "Etiquetado FDA (21 CFR 101.9)"],
-    ["Cocina grande 3 veces por semana", "Cocinas martes, jueves y sábado (días sin gym). Lo más viejo que comes tiene 3 días: dentro de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz se cocina y se come esa misma noche. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
+    ["Cocina grande 3 veces por semana", "Cocinas martes, jueves y sábado (días sin gym). Lo más viejo que comes tiene 3 días: dentro de los 3–4 días que aguantan la carne y la papa cocinadas en la nevera. El arroz va en los tápers de cena: enfríalo rápido y a la nevera en menos de 1 hora. Los huevos duros aguantan 7 días.", "USDA, tabla de conservación en frío"],
   ],
   intercambios: [
     { grupo: "Proteína (≈45 g)", opciones: ["200 g crudos de pechuga", "200 g crudos de lomo de cerdo", "2 latas de atún en agua", "2 latas de sardinas"] },
@@ -195,19 +195,17 @@ const PREP = {
   sabado: [
     "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
     "Al congelador: pechuga 4 bolsitas + cerdo 4 bolsitas.",
-    "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
     "COCINA TODO JUNTO:",
     "• Pechuga: 3 bolsitas (600 g)",
     "• Cerdo: 3 bolsitas (600 g)",
     "• {CC}: 1.050 g (crudo)",
     "• Vegetales: 750 g",
-    "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-    "• {LEG}",
+    "• Arroz: {ARROZx3} g (crudo)",
     "• Huevos: 12",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + arroz ⅓ del total + vegetales 150 g. Al servir: {LEGS} + aceite de oliva 10 g.",
     "LO DEMÁS EN TÁPERS:",
     "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
-    "• 2 de cena (domingo y lunes): cerdo 1 bolsita + vegetales 150 g",
+    "• 2 de cena (domingo y lunes): cerdo 1 bolsita + arroz ⅓ del total + vegetales 150 g",
   ],
   lunes: [
     "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
@@ -218,13 +216,12 @@ const PREP = {
     "• Cerdo: 2 bolsitas (400 g)",
     "• {CC}: 700 g (crudo)",
     "• Vegetales: 500 g",
-    "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-    "• {LEG}",
+    "• Arroz: {ARROZx2} g (crudo)",
     "• Huevos: 9",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.{MOSTAZA2}",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + arroz ½ del total + vegetales 150 g. Al servir: {LEGS} + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
     "• 2 de almuerzo (miércoles y jueves): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-    "• 1 de cena (miércoles): cerdo 1 bolsita + vegetales 150 g",
+    "• 1 de cena (miércoles): cerdo 1 bolsita + arroz ½ del total + vegetales 150 g",
   ],
   miercoles: [
     "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
@@ -235,12 +232,11 @@ const PREP = {
     "• Cerdo: 2 bolsitas (400 g)",
     "• {CC}: 700 g (crudo)",
     "• Vegetales: 500 g",
-    "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-    "• {LEG}",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.{MOSTAZA2}",
+    "• Arroz: {ARROZx2} g (crudo)",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + arroz ½ del total + vegetales 150 g. Al servir: {LEGS} + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
     "• 2 de almuerzo (viernes y sábado): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-    "• 1 de cena (viernes): cerdo 1 bolsita + vegetales 150 g",
+    "• 1 de cena (viernes): cerdo 1 bolsita + arroz ½ del total + vegetales 150 g",
   ],
   // Semana de cambio (8 al 12 de diciembre de 2026): [título, pasos] por fecha
   transicion: {
@@ -263,28 +259,25 @@ const PREP = {
     "2026-12-11": ["Hoy: compra y cocina grande", [
       "Carne de esta compra: res 600 g (para hoy) + contramuslos (haz bolsitas de 180 g) + cerdo 2 bolsitas de 200 g.",
       "Al congelador: contramuslo 4 bolsitas (si te falta una, usa la pechuga que te queda) + cerdo 4 bolsitas.",
-      "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
       "COCINA TODO JUNTO:",
       "• Contramuslo: 3 bolsitas (540 g)",
       "• Res: 600 g (3 bistecs)",
       "• Boniato: 945 g (crudo)",
       "• Vegetales: 750 g",
-      "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-      "• {LEG}",
-      "• Huevos: 9",
-      "TU CENA DE HOY: el táper de cena del viernes + el arroz + {leg} + aceite de oliva 10 g.",
+      "• Arroz: {ARROZx3} g (crudo) para los 3 tápers de cena (+ {ARROZ} g si aún no hiciste el de tu cena de hoy)",
+      "TU CENA DE HOY: el táper de cena del viernes + arroz {ARROZ} g. Al servir: {LEGS} + aceite de oliva 10 g.",
       "EN TÁPERS:",
       "• 3 de almuerzo (domingo a martes): contramuslo 1 bolsita + boniato ⅓ del total + vegetales 100 g",
-      "• 3 de cena (sábado a lunes): res 200 g + vegetales 150 g",
+      "• 3 de cena (sábado a lunes): res 200 g + arroz ⅓ de los {ARROZx3} g + vegetales 150 g",
     ]],
     "2026-12-12": ["Hoy: descanso", ["Nada que cocinar: la compra y la cocina grande ya las hiciste ayer."]],
+    "2026-12-13": ["Hoy: huevos", ["Huevos: deja 9 listos para lunes a miércoles (cuenta los que te quedan y hierve los que falten)."]],
   },
   // Todas las noches (también los días de cocina grande)
   noche: [
     ["Tu cena", [
-      "Arroz: {ARROZ} g (crudo), recién hecho.",
+      "Táper de cena: carne + arroz + vegetales (caliéntalo).",
       "{LEGN}",
-      "Cerdo + vegetales (del táper, o recién hechos si hoy cocinaste).",
       "Aceite de oliva: 10 g.",
       "{MOSTAZA}",
     ]],
@@ -354,7 +347,9 @@ const COMPRAS = {
 };
 function prepTexto(t, w) {
   const g = typeof arrozG === "function" ? arrozG() : ARROZ_BASE;
-  return t.replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
+  return t.replace(/\{ARROZx(\d)\}/g, (m, n) => (g * n).toLocaleString("es-ES"))
+    .replace("{LEGS}", w.leg === "lentejas" ? "lentejas 130 g (⅓ de lata)" : "frijoles negros 120 g (media lata)")
+    .replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
     .replace("{CC}", w.carbCena.charAt(0).toUpperCase() + w.carbCena.slice(1))
     // el boniato tiene más calorías: 315 g por almuerzo en vez de 350 g
     .replace("Boniato: 1.050 g", "Boniato: 945 g").replace("Boniato: 700 g", "Boniato: 630 g")

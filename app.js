@@ -369,7 +369,7 @@ ROUTES.hoy = (v) => {
   { const ta = tareaDe(k);
     if (ta && /cocina/i.test(ta[0])) avisos.push([`🍳 Hoy toca cocinar en grande. Los pasos están en <b>Cocinar y preparar</b>.`, "Hoy toca cocinar en grande."]);
     else if (ta && /nevera/i.test(ta[0])) avisos.push([`🧊 Esta noche: ${esc(ta[1][0].replace(/^Del congelador a la nevera: /, "pasa del congelador a la nevera "))}`, "Esta noche pasa la carne del congelador a la nevera."]); }
-  { const t = tareaDe(k), h = t && t[1].join(" ").match(/Huevos: (\d+)/);
+  { const t = tareaDe(k), h = t && t[1].join(" ").match(/Huevos: (\d+)(?! listos)/);
     if (h) avisos.push([`🥚 Esta noche hierve <b>${h[1]} huevos</b>.`, `Esta noche hierve ${({ 9: "nueve", 12: "doce" })[h[1]] || h[1]} huevos.`]); }
   { const ultM = S.medidas[S.medidas.length - 1];
     if (planEmpezo(k) && (ultM ? daysBetween(ultM.fecha, k) >= 14 : true)) avisos.push([`📏 Hoy toca medir cintura y cuello, en ayunas. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a>`, "Hoy toca medir cintura y cuello, en ayunas."]); }
