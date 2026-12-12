@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.5";
+const APP_VERSION = "1.11.6";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -123,6 +123,7 @@ const A = {
   sardinas: ["Sardinas", "1 lata (3,75 oz)", 185, 21],
   whey: ["Whey con agua", "30 g", 120, 24],
   pechuga: ["Pechuga", "200 g (crudo)", 240, 45],
+  contramuslo: ["Contramuslo", "180 g (crudo, sin grasa visible)", 220, 35],
   cerdo: ["Cerdo", "200 g (crudo)", 270, 43],
   arroz: ["Arroz", "125 g (crudo)", 456, 9],
   frijoles: ["Frijoles negros", "120 g", 110, 7],
@@ -144,12 +145,12 @@ const DES = { nombre: "Desayuno", hora: "5:30", items: [A.huevosDuros, A.panDesa
 const MER_ATUN = { nombre: "Merienda: sándwich de atún + whey", hora: "9:15", items: [A.panMerienda, A.atun, A.mayo, A.whey] };
 const MER_SARD = { nombre: "Merienda: sándwich de sardinas + whey", hora: "9:15", items: [A.panMerienda, A.sardinas, A.whey] };
 // sabor = true: pico de gallo en el almuerzo y mostaza + salsa picante en la cena (semanas 2–4)
-function semana(nombre, carbCena, merienda, sabor = false, leg = "frijoles") {
-  return { nombre, carbCena, merienda, sabor, leg,
+function semana(nombre, carbCena, merienda, sabor = false, leg = "frijoles", prot = "pechuga") {
+  return { nombre, carbCena, merienda, sabor, leg, prot,
     comidas: [
       DES,
       merienda === "atun" ? MER_ATUN : MER_SARD,
-      { nombre: `Almuerzo: pechuga, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A.pechuga, A[carbCena], A.vegAlm, A.tomate, ...(sabor ? [A.cebolla, A.cilantro, A.limon] : []), A.oliva5, A.guineo] },
+      { nombre: `Almuerzo: ${prot}, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A[prot], A[carbCena], A.vegAlm, A.tomate, ...(sabor ? [A.cebolla, A.cilantro, A.limon] : []), A.oliva5, A.guineo] },
       { nombre: `Cena: cerdo${sabor ? " con mostaza" : ""}, arroz, ${leg} y vegetales`, hora: "20:00", items: [A.cerdo, A.arroz, A[leg], A.vegetales, A.oliva10, ...(sabor ? [A.mostaza, A.picante] : [])] },
     ] };
 }
@@ -161,7 +162,7 @@ const MENU = {
   proximoCambio: "inicios de enero 2027",
   semanas: [
     semana("Semana 1: almuerzo con papa, merienda de atún", "papa", "atun"),
-    semana("Semana 2: almuerzo con boniato y pico de gallo, cena con lentejas, merienda de sardinas", "boniato", "sardinas", true, "lentejas"),
+    semana("Semana 2: almuerzo con boniato y pico de gallo, contramuslo, cena con lentejas, merienda de sardinas", "boniato", "sardinas", true, "lentejas", "contramuslo"),
     semana("Semana 3: almuerzo con papa y pico de gallo, merienda de atún", "papa", "atun", true),
     semana("Semana 4: almuerzo con boniato y pico de gallo, merienda de sardinas", "boniato", "sardinas", true),
   ],
@@ -260,11 +261,11 @@ const PREP = {
     "2026-12-09": ["Hoy", ["Huevos: hierve 12."]],
     "2026-12-10": ["Hoy: del congelador a la nevera", ["Cerdo 1 bolsita + pechuga 1 bolsita (para cocinar mañana)."]],
     "2026-12-11": ["Hoy: compra y cocina grande", [
-      "Carne de esta compra: res 600 g (para hoy) + pechuga 6 bolsitas de 200 g + cerdo 2 bolsitas de 200 g.",
-      "Al congelador: pechuga 4 bolsitas + cerdo 4 bolsitas (contando las que ya tenías).",
+      "Carne de esta compra: res 600 g (para hoy) + contramuslos (haz bolsitas de 180 g) + cerdo 2 bolsitas de 200 g.",
+      "Al congelador: contramuslo 4 bolsitas (si te falta una, usa la pechuga que te queda) + cerdo 4 bolsitas.",
       "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
       "COCINA TODO JUNTO:",
-      "• Pechuga: 3 bolsitas (600 g)",
+      "• Contramuslo: 3 bolsitas (540 g)",
       "• Res: 600 g (3 bistecs)",
       "• Boniato: 945 g (crudo)",
       "• Vegetales: 750 g",
@@ -273,7 +274,7 @@ const PREP = {
       "• Huevos: 9",
       "TU CENA DE HOY: el táper de cena del viernes + el arroz + {leg} + aceite de oliva 10 g.",
       "EN TÁPERS:",
-      "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + boniato ⅓ del total + vegetales 100 g",
+      "• 3 de almuerzo (domingo a martes): contramuslo 1 bolsita + boniato ⅓ del total + vegetales 100 g",
       "• 3 de cena (sábado a lunes): res 200 g + vegetales 150 g",
     ]],
     "2026-12-12": ["Hoy: descanso", ["Nada que cocinar: la compra y la cocina grande ya las hiciste ayer."]],
@@ -325,7 +326,7 @@ const CARNES = [
 ];
 // Semana 2 (compra del 11/12/2026): res del mes para 3 cenas + lo que faltaba en el congelador
 const CARNES_S2 = [
-  ["Pechuga de pollo sin hueso ni piel", "1,2 kg (2,6 lb)", "6 bolsitas de 200 g", "$7–9"],
+  ["Contramuslos de pollo sin hueso ni piel", "1,1 kg (2,4 lb)", "6 bolsitas de 180 g (+ la pechuga que te queda)", "$7–9"],
   ["Lomo de cerdo sin hueso (pide que lo corten en bistecs)", "400 g (0,9 lb)", "2 bolsitas de 200 g (con las 2 que tienes)", "$3–4"],
   ["Res: bistec de boliche francés (chuck tender)", "600 g (1,3 lb)", "3 cenas de 200 g (tu res del mes)", "$12–13"],
 ];
@@ -359,6 +360,8 @@ function prepTexto(t, w) {
     .replace("Boniato: 1.050 g", "Boniato: 945 g").replace("Boniato: 700 g", "Boniato: 630 g")
     .replace("{LEGN}", w.leg === "lentejas" ? "Lentejas: 130 g (⅓ de lata, escurridas)." : "Frijoles negros: 120 g (media lata, escurridos).")
     .replaceAll("{LEG}", w.leg === "lentejas" ? "Lentejas: 130 g (⅓ de lata)" : "Frijoles negros: 120 g").replaceAll("{leg}", w.leg === "lentejas" ? "las lentejas" : "los frijoles")
+    .replace(/Pechuga: (\d) bolsitas \(\d+ g\)/g, (m, n) => (w.prot === "contramuslo" ? `Contramuslo: ${n} bolsitas (${n * 180} g)` : m))
+    .replace(/pechuga (\d) bolsita/g, (m, n) => (w.prot === "contramuslo" ? `contramuslo ${n} bolsita` : m))
     .replace("{MERIENDA}", w.merienda === "atun" ? "atún 1 lata + mayonesa light 15 g" : "sardinas 1 lata")
     .replace("{MOSTAZA}", w.sabor ? "Mostaza: 10 g + salsa picante a gusto." : "")
     .replace("{MOSTAZA2}", w.sabor ? " Mostaza 10 g + salsa picante." : "")
