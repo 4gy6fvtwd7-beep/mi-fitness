@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.1";
+const APP_VERSION = "1.11.2";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -160,8 +160,8 @@ const MENU = {
   proximoCambio: "inicios de enero 2027",
   semanas: [
     semana("Semana 1: almuerzo con papa, merienda de atún", "papa", "atun"),
-    semana("Semana 2: almuerzo con papa y pico de gallo, merienda de sardinas", "papa", "sardinas", true),
-    semana("Semana 3: almuerzo con boniato y pico de gallo, merienda de atún", "boniato", "atun", true),
+    semana("Semana 2: almuerzo con boniato y pico de gallo, merienda de sardinas", "boniato", "sardinas", true),
+    semana("Semana 3: almuerzo con papa y pico de gallo, merienda de atún", "papa", "atun", true),
     semana("Semana 4: almuerzo con boniato y pico de gallo, merienda de sardinas", "boniato", "sardinas", true),
   ],
   nota: "Res una vez al mes: un sábado, cambia el cerdo de la cena por 200 g de carne molida de res 93/7 (300 kcal, 42 g de proteína). Ese día también puedes hacer tu comida libre.",
@@ -265,14 +265,14 @@ const PREP = {
       "COCINA TODO JUNTO:",
       "• Pechuga: 3 bolsitas (600 g)",
       "• Cerdo: 3 bolsitas (600 g)",
-      "• Papa: 1.050 g (crudo)",
+      "• Boniato: 1.050 g (crudo)",
       "• Vegetales: 750 g",
       "• Arroz: 1 bolsita ({ARROZ} g crudo)",
       "• Frijoles negros: 120 g",
       "• Huevos: 9",
       "TU CENA DE HOY: el táper de cena del viernes + el arroz + los frijoles + aceite de oliva 10 g.",
       "EN TÁPERS:",
-      "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + papa ⅓ del total + vegetales 100 g",
+      "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + boniato ⅓ del total + vegetales 100 g",
       "• 3 de cena (sábado a lunes): cerdo 1 bolsita + vegetales 150 g",
     ]],
     "2026-12-12": ["Hoy: descanso", ["Nada que cocinar: la compra y la cocina grande ya las hiciste ayer."]],
