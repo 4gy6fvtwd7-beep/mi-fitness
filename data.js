@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.4";
+const APP_VERSION = "1.11.5";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -260,12 +260,12 @@ const PREP = {
     "2026-12-09": ["Hoy", ["Huevos: hierve 12."]],
     "2026-12-10": ["Hoy: del congelador a la nevera", ["Cerdo 1 bolsita + pechuga 1 bolsita (para cocinar mañana)."]],
     "2026-12-11": ["Hoy: compra y cocina grande", [
-      "Compra la lista de la semana 2 (14 bolsitas de 200 g: 7 de pechuga y 7 de cerdo).",
-      "Al congelador: pechuga 5 bolsitas + cerdo 6 bolsitas (contando las que ya tenías).",
+      "Carne de esta compra: res 600 g (para hoy) + pechuga 6 bolsitas de 200 g + cerdo 2 bolsitas de 200 g.",
+      "Al congelador: pechuga 4 bolsitas + cerdo 4 bolsitas (contando las que ya tenías).",
       "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
       "COCINA TODO JUNTO:",
       "• Pechuga: 3 bolsitas (600 g)",
-      "• Cerdo: 3 bolsitas (600 g)",
+      "• Res: 600 g (3 bistecs)",
       "• Boniato: 945 g (crudo)",
       "• Vegetales: 750 g",
       "• Arroz: 1 bolsita ({ARROZ} g crudo)",
@@ -274,7 +274,7 @@ const PREP = {
       "TU CENA DE HOY: el táper de cena del viernes + el arroz + {leg} + aceite de oliva 10 g.",
       "EN TÁPERS:",
       "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + boniato ⅓ del total + vegetales 100 g",
-      "• 3 de cena (sábado a lunes): cerdo 1 bolsita + vegetales 150 g",
+      "• 3 de cena (sábado a lunes): res 200 g + vegetales 150 g",
     ]],
     "2026-12-12": ["Hoy: descanso", ["Nada que cocinar: la compra y la cocina grande ya las hiciste ayer."]],
   },
@@ -323,11 +323,17 @@ const CARNES = [
   ["Pechuga de pollo sin hueso ni piel", "1,4 kg (3,1 lb)", "7 almuerzos de 200 g", "$8–10"],
   ["Lomo de cerdo sin hueso (pide que lo corten en bistecs)", "1,4 kg (3,1 lb)", "7 cenas de 200 g", "$7–9"],
 ];
+// Semana 2 (compra del 11/12/2026): res del mes para 3 cenas + lo que faltaba en el congelador
+const CARNES_S2 = [
+  ["Pechuga de pollo sin hueso ni piel", "1,2 kg (2,6 lb)", "6 bolsitas de 200 g", "$7–9"],
+  ["Lomo de cerdo sin hueso (pide que lo corten en bistecs)", "400 g (0,9 lb)", "2 bolsitas de 200 g (con las 2 que tienes)", "$3–4"],
+  ["Res: bistec de boliche francés (chuck tender)", "600 g (1,3 lb)", "3 cenas de 200 g (tu res del mes)", "$12–13"],
+];
 const carb = (c) => c === "papa" ? ["Papas", "2,5 kg (5,5 lb)", "7 almuerzos de 350 g", "$4–5"] : ["Boniatos", "2,2 kg (4,9 lb)", "7 almuerzos de 315 g", "$5–7"];
 const mer = (m) => m === "atun" ? ["Atún en agua (5 oz)", "7 latas", "Meriendas", "$7"] : ["Sardinas en salsa de tomate (3,75 oz)", "7 latas", "Meriendas", "$8–10"];
 const COMPRAS = {
   tienda: "Presidente (carne al peso, paquetes pequeños)",
-  semanas: MENU.semanas.map((w) => ({ costo: "$60–70", items: [...CARNES, carb(w.carbCena), mer(w.merienda),
+  semanas: MENU.semanas.map((w, i) => ({ costo: "$60–70", items: [...(i === 1 ? CARNES_S2 : CARNES), carb(w.carbCena), mer(w.merienda),
     ...BASE.map((x) => (w.sabor && x[0] === "Limones" ? ["Limones", "8", "½ al día para el pico de gallo + adobo", "$2–3"] : w.leg === "lentejas" && x[0].startsWith("Frijoles") ? ["Lentejas de lata, sin sal (por ejemplo Flora; 3 raciones de 130 g por lata)", "3 latas", "7 cenas de 130 g (⅓ de lata)", "$7–10"] : x)),
     ...(w.sabor ? [["Cebolla", "1 mediana", "Pico de gallo: 20 g al día", "$1"], ["Cilantro", "1 manojo", "Pico de gallo: 5 g al día", "$1"]] : [])] })),
   siempre: "Compra siempre aceite en spray de 0 kcal para cocinar (dura varias semanas).",
