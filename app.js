@@ -177,10 +177,10 @@ function tareaDe(k) {
 function pasosTarea(arr, W) {
   let html = "", ul = [];
   const flush = () => { if (ul.length) html += `<ul class="pasos">${ul.map((x) => `<li>${x}</li>`).join("")}</ul>`; ul = []; };
-  arr.map((x) => prepTexto(x, W)).forEach((x) => {
+  arr.map((x) => prepTexto(x, W)).filter(Boolean).forEach((x) => {
     if (x.startsWith("• ")) { ul.push(esc(x.slice(2))); return; }
     flush();
-    const m = x.match(/^([A-ZÁÉÍÓÚÑ ]{4,}:)(.*)$/);
+    const m = x.match(/^([A-ZÁÉÍÓÚÑ0-9 ,()]{4,}:)(.*)$/);
     html += m ? `<div class="paso-t" style="margin-top:8px">${esc(m[1].charAt(0) + m[1].slice(1).toLowerCase())}</div>${m[2].trim() ? `<div style="margin:2px 0 4px">${esc(m[2].trim())}</div>` : ""}` : `<div style="margin:4px 0">${esc(x)}</div>`;
   });
   flush();

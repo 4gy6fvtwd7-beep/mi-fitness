@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.12.0";
+const APP_VERSION = "1.13.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -145,7 +145,7 @@ const DES = { nombre: "Desayuno", hora: "5:30", items: [A.huevosDuros, A.panDesa
 const MER_ATUN = { nombre: "Merienda: sándwich de atún + whey", hora: "9:15", items: [A.panMerienda, A.atun, A.mayo, A.whey] };
 const MER_SARD = { nombre: "Merienda: sándwich de sardinas + whey", hora: "9:15", items: [A.panMerienda, A.sardinas, A.whey] };
 // sabor = true: pico de gallo en el almuerzo y mostaza + salsa picante en la cena (semanas 2–4)
-function semana(nombre, carbCena, merienda, sabor = false, leg = "frijoles", prot = "pechuga") {
+function semana(nombre, carbCena, merienda, sabor = false, leg = "lentejas", prot = "pechuga") {
   return { nombre, carbCena, merienda, sabor, leg, prot,
     comidas: [
       DES,
@@ -201,11 +201,22 @@ const PREP = {
     "• {CC}: 1.050 g (crudo)",
     "• Vegetales: 750 g",
     "• Arroz: {ARROZx3} g (crudo)",
+    "• {LEGx3}",
     "• Huevos: 12",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + arroz ⅓ del total + vegetales 150 g. Al servir: {LEGS} + aceite de oliva 10 g.",
-    "LO DEMÁS EN TÁPERS:",
-    "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
-    "• 2 de cena (domingo y lunes): cerdo 1 bolsita + arroz ⅓ del total + vegetales 150 g",
+    "SEPARA TU CENA DE HOY: 1 táper de cena igual que los de abajo.",
+    "3 TÁPERS DE ALMUERZO, DOMINGO A MARTES:",
+    "• {P1}",
+    "• {CC}: ⅓ del total ({CG} g crudo cada uno)",
+    "• Vegetales: 100 g",
+    "2 TÁPERS DE CENA, DOMINGO Y LUNES:",
+    "• Cerdo: 1 bolsita (200 g crudo)",
+    "• Arroz: ⅓ del total ({ARROZ} g crudo cada uno)",
+    "• {LEG1}",
+    "• Vegetales: 150 g",
+    "{MOSTAZAL}",
+    "AL SERVIR (NO VA EN EL TÁPER):",
+    "• Almuerzo: aceite de oliva 5 g + {TOMATE2} + platanito 120 g",
+    "• Cena: aceite de oliva 10 g",
   ],
   lunes: [
     "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
@@ -217,11 +228,22 @@ const PREP = {
     "• {CC}: 700 g (crudo)",
     "• Vegetales: 500 g",
     "• Arroz: {ARROZx2} g (crudo)",
+    "• {LEGx2}",
     "• Huevos: 9",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + arroz ½ del total + vegetales 150 g. Al servir: {LEGS} + aceite de oliva 10 g.{MOSTAZA2}",
-    "LO DEMÁS EN TÁPERS:",
-    "• 2 de almuerzo (miércoles y jueves): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-    "• 1 de cena (miércoles): cerdo 1 bolsita + arroz ½ del total + vegetales 150 g",
+    "SEPARA TU CENA DE HOY: 1 táper de cena igual que los de abajo.",
+    "2 TÁPERS DE ALMUERZO, MIÉRCOLES Y JUEVES:",
+    "• {P1}",
+    "• {CC}: ½ del total ({CG} g crudo cada uno)",
+    "• Vegetales: 100 g",
+    "1 TÁPER DE CENA, MIÉRCOLES:",
+    "• Cerdo: 1 bolsita (200 g crudo)",
+    "• Arroz: ½ del total ({ARROZ} g crudo cada uno)",
+    "• {LEG1}",
+    "• Vegetales: 150 g",
+    "{MOSTAZAL}",
+    "AL SERVIR (NO VA EN EL TÁPER):",
+    "• Almuerzo: aceite de oliva 5 g + {TOMATE2} + platanito 120 g",
+    "• Cena: aceite de oliva 10 g",
   ],
   miercoles: [
     "Del congelador a la nevera: pechuga 2 bolsitas + cerdo 2 bolsitas (para la cocina de mañana).",
@@ -233,10 +255,21 @@ const PREP = {
     "• {CC}: 700 g (crudo)",
     "• Vegetales: 500 g",
     "• Arroz: {ARROZx2} g (crudo)",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + arroz ½ del total + vegetales 150 g. Al servir: {LEGS} + aceite de oliva 10 g.{MOSTAZA2}",
-    "LO DEMÁS EN TÁPERS:",
-    "• 2 de almuerzo (viernes y sábado): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-    "• 1 de cena (viernes): cerdo 1 bolsita + arroz ½ del total + vegetales 150 g",
+    "• {LEGx2}",
+    "SEPARA TU CENA DE HOY: 1 táper de cena igual que los de abajo.",
+    "2 TÁPERS DE ALMUERZO, VIERNES Y SÁBADO:",
+    "• {P1}",
+    "• {CC}: ½ del total ({CG} g crudo cada uno)",
+    "• Vegetales: 100 g",
+    "1 TÁPER DE CENA, VIERNES:",
+    "• Cerdo: 1 bolsita (200 g crudo)",
+    "• Arroz: ½ del total ({ARROZ} g crudo cada uno)",
+    "• {LEG1}",
+    "• Vegetales: 150 g",
+    "{MOSTAZAL}",
+    "AL SERVIR (NO VA EN EL TÁPER):",
+    "• Almuerzo: aceite de oliva 5 g + {TOMATE2} + platanito 120 g",
+    "• Cena: aceite de oliva 10 g",
   ],
   // Semana de cambio (8 al 12 de diciembre de 2026): [título, pasos] por fecha
   transicion: {
@@ -264,11 +297,20 @@ const PREP = {
       "• Res: 600 g (3 bistecs)",
       "• Boniato: 945 g (crudo)",
       "• Vegetales: 750 g",
-      "• Arroz: {ARROZx3} g (crudo) para los 3 tápers de cena (+ {ARROZ} g si aún no hiciste el de tu cena de hoy)",
-      "TU CENA DE HOY: el táper de cena del viernes + arroz {ARROZ} g. Al servir: {LEGS} + aceite de oliva 10 g.",
-      "EN TÁPERS:",
-      "• 3 de almuerzo (domingo a martes): contramuslo 1 bolsita + boniato ⅓ del total + vegetales 100 g",
-      "• 3 de cena (sábado a lunes): res 200 g + arroz ⅓ de los {ARROZx3} g + vegetales 150 g",
+      "• Arroz: 375 g (crudo)",
+      "• Lentejas: 390 g (1 lata, escurrida)",
+      "3 TÁPERS DE ALMUERZO, DOMINGO A MARTES:",
+      "• Contramuslo: 1 bolsita (180 g crudo)",
+      "• Boniato: ⅓ del total (315 g crudo cada uno)",
+      "• Vegetales: 100 g",
+      "3 TÁPERS DE CENA, SÁBADO A LUNES:",
+      "• Res: 200 g (1 bistec)",
+      "• Arroz: ⅓ del total (125 g crudo cada uno)",
+      "• Lentejas: 130 g (⅓ de lata)",
+      "• Vegetales: 150 g",
+      "AL SERVIR (NO VA EN EL TÁPER):",
+      "• Almuerzo: aceite de oliva 5 g + tomate 100 g (+ cebolla 20 g + cilantro 5 g + limón ½ desde el lunes) + platanito 120 g",
+      "• Cena: aceite de oliva 10 g",
     ]],
     "2026-12-12": ["Hoy: descanso", ["Nada que cocinar: la compra y la cocina grande ya las hiciste ayer."]],
     "2026-12-13": ["Hoy: huevos", ["Huevos: deja 9 listos para lunes a miércoles (cuenta los que te quedan y hierve los que falten)."]],
@@ -276,10 +318,8 @@ const PREP = {
   // Todas las noches (también los días de cocina grande)
   noche: [
     ["Tu cena", [
-      "Táper de cena: carne + arroz + vegetales (caliéntalo).",
-      "{LEGN}",
+      "Táper de cena (ya trae carne, arroz, {leg2} y vegetales): caliéntalo.",
       "Aceite de oliva: 10 g.",
-      "{MOSTAZA}",
     ]],
     ["Deja listo lo de mañana", [
       "{TOMATE}",
@@ -328,7 +368,7 @@ const mer = (m) => m === "atun" ? ["Atún en agua (5 oz)", "7 latas", "Meriendas
 const COMPRAS = {
   tienda: "Presidente (carne al peso, paquetes pequeños)",
   semanas: MENU.semanas.map((w, i) => ({ costo: "$60–70", items: [...(i === 1 ? CARNES_S2 : CARNES), carb(w.carbCena), mer(w.merienda),
-    ...BASE.map((x) => (w.sabor && x[0] === "Limones" ? ["Limones", "8", "½ al día para el pico de gallo + adobo", "$2–3"] : w.leg === "lentejas" && x[0].startsWith("Frijoles") ? ["Lentejas de lata, sin sal (por ejemplo Flora; 3 raciones de 130 g por lata)", "3 latas", "7 cenas de 130 g (⅓ de lata)", "$7–10"] : x)),
+    ...BASE.map((x) => (w.sabor && x[0] === "Limones" ? ["Limones", "8", "½ al día para el pico de gallo + adobo", "$2–3"] : w.leg === "lentejas" && x[0].startsWith("Frijoles") ? ["Lentejas de lata, sin sal (por ejemplo Flora; 3 raciones de 130 g por lata)", "3 latas", "7 cenas de 130 g. Si te quedó 1 lata entera de la semana anterior, compra 2", "$7–10"] : x)),
     ...(w.sabor ? [["Cebolla", "1 mediana", "Pico de gallo: 20 g al día", "$1"], ["Cilantro", "1 manojo", "Pico de gallo: 5 g al día", "$1"]] : [])] })),
   siempre: "Compra siempre aceite en spray de 0 kcal para cocinar (dura varias semanas).",
   // Cosas que no son de cada semana: se marcan solo cuando las compras. [nombre, detalle, precio aproximado]
@@ -348,6 +388,13 @@ const COMPRAS = {
 function prepTexto(t, w) {
   const g = typeof arrozG === "function" ? arrozG() : ARROZ_BASE;
   return t.replace(/\{ARROZx(\d)\}/g, (m, n) => (g * n).toLocaleString("es-ES"))
+    .replace(/\{LEGx(\d)\}/g, (m, n) => (w.leg === "lentejas" ? `Lentejas: ${n * 130} g (escurridas; usa primero lo que quedó abierto en la nevera)` : `Frijoles negros: ${n * 120} g (escurridos)`))
+    .replace("{LEG1}", w.leg === "lentejas" ? "Lentejas: 130 g (⅓ de lata)" : "Frijoles negros: 120 g")
+    .replace("{leg2}", w.leg === "lentejas" ? "lentejas" : "frijoles")
+    .replace("{P1}", w.prot === "contramuslo" ? "Contramuslo: 1 bolsita (180 g crudo)" : "Pechuga: 1 bolsita (200 g crudo)")
+    .replace("{CG}", w.carbCena === "boniato" ? "315" : "350")
+    .replace("{MOSTAZAL}", w.sabor ? "• Mostaza: 10 g + salsa picante a gusto" : "")
+    .replace("{TOMATE2}", w.sabor ? "tomate 100 g + cebolla 20 g + cilantro 5 g + limón ½" : "tomate 100 g")
     .replace("{LEGS}", w.leg === "lentejas" ? "lentejas 130 g (⅓ de lata)" : "frijoles negros 120 g (media lata)")
     .replace("{C}", w.carbCena).replaceAll("{ARROZC}", g * 3).replaceAll("{ARROZ}", g)
     .replace("{CC}", w.carbCena.charAt(0).toUpperCase() + w.carbCena.slice(1))
