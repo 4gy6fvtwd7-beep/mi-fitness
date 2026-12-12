@@ -59,8 +59,8 @@ function marcas(store, ck) {
 // ---------------------------------------------------------------- gastos
 const TIENDAS = ["BJ's", "Presidente", "Walmart", "Aldi", "Sedano's", "Publix"];
 const dinero = (n) => "$" + Number(n).toLocaleString("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-// La compra del domingo cuenta para la semana que empieza el lunes siguiente.
-const semCompra = (f) => isoWeek(addDays(f, 1));
+// La compra del sábado (o domingo) cuenta para la semana que empieza el lunes siguiente.
+const semCompra = (f) => isoWeek(addDays(f, 2));
 const CATEGORIAS = [
   ["Carnes y pescado", "🥩", /pechuga|pollo|cerdo|lomo|res\b|carne|atún|atun|sardina|pescado/i],
   ["Huevos y lácteos", "🥚", /huevo|leche|queso|yogur/i],
@@ -166,7 +166,7 @@ function tareaDe(k) {
   if (PREP.transicion[k]) return PREP.transicion[k];
   if (k < PREP.desde) return null;
   const dow = parseKey(k).getDay();
-  if (dow === 0) return ["Domingo: cocina grande (después de la compra)", PREP.domingo];
+  if (dow === 6) return ["Sábado: compra y cocina grande", PREP.sabado];
   if (dow === 1) return ["Lunes: del congelador a la nevera", PREP.lunes];
   if (dow === 2) return ["Martes: cocina grande", PREP.martes];
   if (dow === 3) return ["Miércoles: del congelador a la nevera", PREP.miercoles];
@@ -186,8 +186,8 @@ function pasosTarea(arr, W) {
   flush();
   return html;
 }
-// Menú con el que se cocina una tarea: el domingo se cocina para la semana que empieza el lunes
-const semanaTarea = (k) => semanaAjustada(parseKey(k).getDay() === 0 ? semanaMenu(addDays(k, 1)) : semanaMenu(k));
+// Menú con el que se cocina una tarea: el sábado se cocina para la semana que empieza el lunes
+const semanaTarea = (k) => semanaAjustada(parseKey(k).getDay() === 6 ? semanaMenu(addDays(k, 2)) : semanaMenu(k));
 const abiertos = new Set(); // qué secciones de Mi día tienes abiertas
 const totales = (comidas) => comidas.reduce((a, c) => { c.items.forEach((i) => { a.k += i[2]; a.p += i[3]; }); return a; }, { k: 0, p: 0 });
 
@@ -365,11 +365,12 @@ ROUTES.hoy = (v) => {
   if (!planEmpezo(k)) html += `<div class="banner info">Tu plan empieza el <b>${fmtLargo(PLAN.inicio).toLowerCase()}</b> con Torso A. Puedes ir probando la app.</div>`;
   // Recordatorios de hoy (se leen en voz alta una vez al día, al primer toque)
   const avisos = []; // [texto en pantalla (html), texto para la voz]
-  if (dow === 0) avisos.push([`🛒 Hoy toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a>`, "Hoy toca la compra y dejar todo listo."]);
+  if (dow === 6) avisos.push([`🛒 Hoy toca la compra y dejar todo listo. <a href="#compras" style="color:inherit;font-weight:700">Lista</a> · <a href="#prep" style="color:inherit;font-weight:700">Qué preparar</a>`, "Hoy toca la compra y dejar todo listo."]);
   { const ta = tareaDe(k);
     if (ta && /cocina/i.test(ta[0])) avisos.push([`🍳 Hoy toca cocinar en grande. Los pasos están en <b>Cocinar y preparar</b>.`, "Hoy toca cocinar en grande."]);
     else if (ta && /nevera/i.test(ta[0])) avisos.push([`🧊 Esta noche: ${esc(ta[1][0].replace(/^Del congelador a la nevera: /, "pasa del congelador a la nevera "))}`, "Esta noche pasa la carne del congelador a la nevera."]); }
-  if (dow === 0 || dow === 2) avisos.push([`🥚 Esta noche hierve <b>${dow === 0 ? "9 huevos" : "12 huevos"}</b>.`, `Esta noche hierve ${dow === 0 ? "nueve" : "doce"} huevos.`]);
+  { const t = tareaDe(k), h = t && t[1].join(" ").match(/Huevos: (\d+)/);
+    if (h) avisos.push([`🥚 Esta noche hierve <b>${h[1]} huevos</b>.`, `Esta noche hierve ${({ 9: "nueve", 12: "doce" })[h[1]] || h[1]} huevos.`]); }
   { const ultM = S.medidas[S.medidas.length - 1];
     if (planEmpezo(k) && (ultM ? daysBetween(ultM.fecha, k) >= 14 : true)) avisos.push([`📏 Hoy toca medir cintura y cuello, en ayunas. <a href="#progreso" style="color:inherit;font-weight:700">Anotar</a>`, "Hoy toca medir cintura y cuello, en ayunas."]); }
   { const ultAj = S.settings.ajustes[S.settings.ajustes.length - 1];
@@ -642,7 +643,7 @@ ROUTES.comida = (v) => {
       <tr class="tot"><td>Total</td><td></td><td class="r">${t.k}</td><td class="r">${t.p} g</td></tr></table></div>`;
   });
   html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🌙 Qué hacer cada noche</summary>${pasosNoche(W).map(([t, ps]) => `<div class="paso-t">${esc(t)}</div><ol class="pasos">${ps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`).join("")}
-    <button class="btn sec small" onclick="go('prep/${sel}')" style="width:100%">Ver la cocina grande (domingo, martes y jueves)</button></details>`;
+    <button class="btn sec small" onclick="go('prep/${sel}')" style="width:100%">Ver la cocina grande (martes, jueves y sábado)</button></details>`;
   html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🔬 Por qué este menú</summary>${MENU.porQue.map((p) => `<div class="tip"><b>${esc(p[0])}</b>${esc(p[1])}<div class="src">Fuente: ${esc(p[2])}</div></div>`).join("")}<p class="muted small">Calorías y proteína de cada alimento: USDA FoodData Central (pueden variar ±10 % según la marca).</p></details>`;
   if (MENU.nota) html += `<div class="banner">${esc(MENU.nota)}</div>`;
   html += `<details class="card"><summary style="font-weight:700;font-size:17px;min-height:32px">🔁 Si te falta algo (intercambios)</summary><p class="muted small">Cámbialo por otro del mismo grupo y sigues dentro del plan.</p>
@@ -654,8 +655,8 @@ ROUTES.comida = (v) => {
 
 // ================================================================ COMPRAS
 ROUTES.compras = (v) => {
-  // El domingo se compra para la semana que empieza el lunes.
-  const manana = addDays(today(), 1);
+  // El sábado se compra para la semana que empieza el lunes.
+  const manana = addDays(today(), 2);
   const def = semanaMenu(manana);
   const h = location.hash.split("/")[1];
   const sel = h != null ? Number(h) : def;
@@ -716,7 +717,7 @@ ROUTES.compras = (v) => {
   html += `</details>`;
   html += `<button class="btn sec small" id="otra" style="width:100%">➕ Agregar otra compra</button>`;
   html += `<button class="btn" onclick="go('gastos')">🧾 Recibos y gastos</button>`;
-  html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el domingo y cada noche</button>`;
+  html += `<button class="btn sec" onclick="go('prep/${sel}')">🥡 Qué preparar el sábado y cada noche</button>`;
   v.innerHTML = html;
 
   $$("[data-sem]", v).forEach((b) => b.addEventListener("click", () => { location.hash = "compras/" + b.dataset.sem; }));
@@ -754,7 +755,7 @@ ROUTES.gastos = (v) => {
     <div><div class="muted small">Esta semana</div><div class="stat">${dinero(sum(porSem[actual] || []))}</div></div>
     <div><div class="muted small">Este mes</div><div class="stat">${dinero(sum(G.filter((g) => g.f.startsWith(mes))))}</div></div>
     <div><div class="muted small">Promedio/semana</div><div class="stat">${dinero(sum(G) / semanas.length)}</div></div></div>
-    <p class="muted small" style="margin-bottom:0">Suma todo lo que registraste: lista, despensa, suplementos y compras agregadas a mano. Lo marcado sin precio no cuenta. La compra del domingo cuenta para la semana que empieza el lunes.</p>
+    <p class="muted small" style="margin-bottom:0">Suma todo lo que registraste: lista, despensa, suplementos y compras agregadas a mano. Lo marcado sin precio no cuenta. La compra del sábado cuenta para la semana que empieza el lunes.</p>
     <button class="btn sec" id="otra-g">➕ Agregar otra compra</button></div>`;
 
   // Ranking general: en cuántos alimentos es la más barata cada tienda (solo alimentos comprados en 2 o más tiendas)
@@ -798,16 +799,16 @@ ROUTES.gastos = (v) => {
 ROUTES.prep = (v) => {
   const k = today(), dow = parseKey(k).getDay();
   const h = location.hash.split("/")[1];
-  const sel = h != null ? Number(h) : (dow === 0 ? semanaMenu(addDays(k, 1)) : semanaMenu(k));
+  const sel = h != null ? Number(h) : (dow === 6 || dow === 0 ? semanaMenu(addDays(k, 2)) : semanaMenu(k));
   const W = semanaAjustada(sel);
-  const wk = `${isoWeek(addDays(k, 1))}#${sel}`;
+  const wk = `${isoWeek(addDays(k, 2))}#${sel}`;
   const HD = marcas("domingo", wk); save();
   let html = `<div class="seg">${MENU.semanas.map((_, i) => `<button data-sem="${i}" class="${i === sel ? "on" : ""}">Sem ${i + 1}${i === semanaMenu() ? " •" : ""}</button>`).join("")}</div>`;
   html += `<div class="banner info">${esc(W.nombre)}. Aquí no hay recetas: solo qué hacer y en cuántas porciones. Pesa en crudo.</div>`;
   const lis = (arr, Wx) => `<ol class="pasos">${arr.map((x) => `<li>${esc(prepTexto(x, Wx))}</li>`).join("")}</ol>`;
   const trans = Object.keys(PREP.transicion).filter((f) => f >= k);
-  if (trans.length) html += `<div class="card"><h2>🔄 Esta semana (cambio al nuevo sistema)</h2>${trans.map((f) => `<div class="paso-t">${esc(fmtLargo(f))}${f === k ? " (hoy)" : ""}</div>${pasosTarea(PREP.transicion[f][1], semanaTarea(f))}`).join("")}<p class="muted small">Desde el ${esc(fmtLargo(PREP.desde).toLowerCase())}: cocina grande el domingo, el martes y el jueves.</p></div>`;
-  html += `<div class="card"><h2>📅 Domingo: cocina grande (después de la compra)</h2>${pasosTarea(PREP.domingo, W)}</div>`;
+  if (trans.length) html += `<div class="card"><h2>🔄 Esta semana (cambio al nuevo sistema)</h2>${trans.map((f) => `<div class="paso-t">${esc(fmtLargo(f))}${f === k ? " (hoy)" : ""}</div>${pasosTarea(PREP.transicion[f][1], semanaTarea(f))}`).join("")}<p class="muted small">Desde el ${esc(fmtLargo(PREP.desde).toLowerCase())}: cocina grande el martes, el jueves y el sábado.</p></div>`;
+  html += `<div class="card"><h2>📅 Sábado: compra y cocina grande</h2>${pasosTarea(PREP.sabado, W)}</div>`;
   html += `<div class="card"><h2>🧊 Lunes por la noche</h2>${lis(PREP.lunes, W)}</div>`;
   html += `<div class="card"><h2>🍳 Martes: cocina grande</h2>${pasosTarea(PREP.martes, W)}</div>`;
   html += `<div class="card"><h2>🧊 Miércoles por la noche</h2>${lis(PREP.miercoles, W)}</div>`;
@@ -976,7 +977,7 @@ ROUTES.aprende = (v) => {
 // ================================================================ MÁS
 ROUTES.mas = (v) => {
   const items = [
-    ["prep", "🥡", "Preparación", "Qué dejar listo el domingo y cada noche"],
+    ["prep", "🥡", "Preparación", "Qué dejar listo el sábado y cada noche"],
     ["compras", "🛒", "Compras", "Lista exacta de la semana"],
     ["gastos", "🧾", "Recibos y gastos", "Lo que gastas, dónde y qué tienda es más barata"],
     ["revision", "📊", "Revisión semanal", "Ajuste de calorías según tu tendencia"],
