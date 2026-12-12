@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.0";
+const APP_VERSION = "1.11.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -258,36 +258,24 @@ const PREP = {
     ]],
     "2026-12-09": ["Hoy", ["Huevos: hierve 12."]],
     "2026-12-10": ["Hoy: del congelador a la nevera", ["Cerdo 1 bolsita + pechuga 1 bolsita (para cocinar mañana)."]],
-    "2026-12-11": ["Hoy: cocina", [
-      "COCINA TODO JUNTO:",
-      "• Cerdo: 1 bolsita (200 g)",
-      "• Pechuga: 1 bolsita (200 g)",
-      "• Papa: 350 g (crudo)",
-      "• Vegetales: 250 g",
-      "• Arroz: {ARROZ} g (crudo)",
-      "• Frijoles negros: 120 g",
-      "TU CENA DE HOY: el táper de cena del viernes + el arroz + los frijoles + aceite de oliva 10 g.",
-      "EN TÁPERS:",
-      "• 1 de almuerzo (domingo): pechuga 1 bolsita + papa 350 g + vegetales 100 g",
-      "• 1 de cena (sábado): cerdo 1 bolsita + vegetales 150 g",
-    ]],
-    "2026-12-12": ["Hoy: compra y cocina", [
-      "Carne: 14 bolsitas de 200 g (crudo): 7 de pechuga (P) y 7 de cerdo (C).",
-      "Al congelador: pechuga 5 bolsitas + cerdo 5 bolsitas.",
+    "2026-12-11": ["Hoy: compra y cocina grande", [
+      "Compra la lista de la semana 2 (14 bolsitas de 200 g: 7 de pechuga y 7 de cerdo).",
+      "Al congelador: pechuga 5 bolsitas + cerdo 6 bolsitas (contando las que ya tenías).",
       "Arroz: pesa 7 bolsitas de {ARROZ} g (crudo). 1 la cocinas hoy; las otras 6, a la despensa.",
       "COCINA TODO JUNTO:",
-      "• Pechuga: 2 bolsitas (400 g)",
-      "• Cerdo: 2 bolsitas (400 g)",
-      "• {CC}: 700 g (crudo)",
-      "• Vegetales: 500 g",
+      "• Pechuga: 3 bolsitas (600 g)",
+      "• Cerdo: 3 bolsitas (600 g)",
+      "• Papa: 1.050 g (crudo)",
+      "• Vegetales: 750 g",
       "• Arroz: 1 bolsita ({ARROZ} g crudo)",
       "• Frijoles negros: 120 g",
       "• Huevos: 9",
-      "TU CENA DE HOY: el táper de cena del sábado + el arroz + los frijoles + aceite de oliva 10 g.",
+      "TU CENA DE HOY: el táper de cena del viernes + el arroz + los frijoles + aceite de oliva 10 g.",
       "EN TÁPERS:",
-      "• 2 de almuerzo (lunes y martes): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
-      "• 2 de cena (domingo y lunes): cerdo 1 bolsita + vegetales 150 g",
+      "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + papa ⅓ del total + vegetales 100 g",
+      "• 3 de cena (sábado a lunes): cerdo 1 bolsita + vegetales 150 g",
     ]],
+    "2026-12-12": ["Hoy: descanso", ["Nada que cocinar: la compra y la cocina grande ya las hiciste ayer."]],
   },
   // Todas las noches (también los días de cocina grande)
   noche: [
