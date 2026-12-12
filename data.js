@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.11.3";
+const APP_VERSION = "1.11.4";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -126,6 +126,7 @@ const A = {
   cerdo: ["Cerdo", "200 g (crudo)", 270, 43],
   arroz: ["Arroz", "125 g (crudo)", 456, 9],
   frijoles: ["Frijoles negros", "120 g", 110, 7],
+  lentejas: ["Lentejas", "130 g (⅓ de lata)", 100, 6],
   vegAlm: ["Vegetales", "100 g", 30, 2],
   tomate: ["Tomate", "100 g", 18, 1],
   cebolla: ["Cebolla", "20 g", 8, 0],
@@ -143,13 +144,13 @@ const DES = { nombre: "Desayuno", hora: "5:30", items: [A.huevosDuros, A.panDesa
 const MER_ATUN = { nombre: "Merienda: sándwich de atún + whey", hora: "9:15", items: [A.panMerienda, A.atun, A.mayo, A.whey] };
 const MER_SARD = { nombre: "Merienda: sándwich de sardinas + whey", hora: "9:15", items: [A.panMerienda, A.sardinas, A.whey] };
 // sabor = true: pico de gallo en el almuerzo y mostaza + salsa picante en la cena (semanas 2–4)
-function semana(nombre, carbCena, merienda, sabor = false) {
-  return { nombre, carbCena, merienda, sabor,
+function semana(nombre, carbCena, merienda, sabor = false, leg = "frijoles") {
+  return { nombre, carbCena, merienda, sabor, leg,
     comidas: [
       DES,
       merienda === "atun" ? MER_ATUN : MER_SARD,
       { nombre: `Almuerzo: pechuga, ${carbCena}, vegetales y ${sabor ? "pico de gallo" : "tomate"}`, hora: "15:00", items: [A.pechuga, A[carbCena], A.vegAlm, A.tomate, ...(sabor ? [A.cebolla, A.cilantro, A.limon] : []), A.oliva5, A.guineo] },
-      { nombre: `Cena: cerdo${sabor ? " con mostaza" : ""}, arroz, frijoles y vegetales`, hora: "20:00", items: [A.cerdo, A.arroz, A.frijoles, A.vegetales, A.oliva10, ...(sabor ? [A.mostaza, A.picante] : [])] },
+      { nombre: `Cena: cerdo${sabor ? " con mostaza" : ""}, arroz, ${leg} y vegetales`, hora: "20:00", items: [A.cerdo, A.arroz, A[leg], A.vegetales, A.oliva10, ...(sabor ? [A.mostaza, A.picante] : [])] },
     ] };
 }
 const MENU = {
@@ -160,7 +161,7 @@ const MENU = {
   proximoCambio: "inicios de enero 2027",
   semanas: [
     semana("Semana 1: almuerzo con papa, merienda de atún", "papa", "atun"),
-    semana("Semana 2: almuerzo con boniato y pico de gallo, merienda de sardinas", "boniato", "sardinas", true),
+    semana("Semana 2: almuerzo con boniato y pico de gallo, cena con lentejas, merienda de sardinas", "boniato", "sardinas", true, "lentejas"),
     semana("Semana 3: almuerzo con papa y pico de gallo, merienda de atún", "papa", "atun", true),
     semana("Semana 4: almuerzo con boniato y pico de gallo, merienda de sardinas", "boniato", "sardinas", true),
   ],
@@ -200,9 +201,9 @@ const PREP = {
     "• {CC}: 1.050 g (crudo)",
     "• Vegetales: 750 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-    "• Frijoles negros: 120 g",
+    "• {LEG}",
     "• Huevos: 12",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.",
     "LO DEMÁS EN TÁPERS:",
     "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + {C} ⅓ del total + vegetales 100 g",
     "• 2 de cena (domingo y lunes): cerdo 1 bolsita + vegetales 150 g",
@@ -217,9 +218,9 @@ const PREP = {
     "• {CC}: 700 g (crudo)",
     "• Vegetales: 500 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-    "• Frijoles negros: 120 g",
+    "• {LEG}",
     "• Huevos: 9",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
     "• 2 de almuerzo (miércoles y jueves): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
     "• 1 de cena (miércoles): cerdo 1 bolsita + vegetales 150 g",
@@ -234,8 +235,8 @@ const PREP = {
     "• {CC}: 700 g (crudo)",
     "• Vegetales: 500 g",
     "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-    "• Frijoles negros: 120 g",
-    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.{MOSTAZA2}",
+    "• {LEG}",
+    "SEPARA TU CENA DE HOY: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.{MOSTAZA2}",
     "LO DEMÁS EN TÁPERS:",
     "• 2 de almuerzo (viernes y sábado): pechuga 1 bolsita + {C} ½ del total + vegetales 100 g",
     "• 1 de cena (viernes): cerdo 1 bolsita + vegetales 150 g",
@@ -250,8 +251,8 @@ const PREP = {
       "• Papa: 1.400 g (crudo)",
       "• Vegetales: 1.000 g",
       "• Arroz: {ARROZ} g (crudo)",
-      "• Frijoles negros: 120 g",
-      "SEPARA TU CENA DE ESTA NOCHE: cerdo 1 bolsita + vegetales 150 g + el arroz + los frijoles + aceite de oliva 10 g.",
+      "• {LEG}",
+      "SEPARA TU CENA DE ESTA NOCHE: cerdo 1 bolsita + vegetales 150 g + el arroz + {leg} + aceite de oliva 10 g.",
       "LO DEMÁS EN TÁPERS:",
       "• 4 de almuerzo (miércoles a sábado): pechuga 1 bolsita + papa ¼ del total + vegetales 100 g",
       "• 3 de cena (miércoles a viernes): cerdo 1 bolsita + vegetales 150 g",
@@ -268,9 +269,9 @@ const PREP = {
       "• Boniato: 945 g (crudo)",
       "• Vegetales: 750 g",
       "• Arroz: 1 bolsita ({ARROZ} g crudo)",
-      "• Frijoles negros: 120 g",
+      "• {LEG}",
       "• Huevos: 9",
-      "TU CENA DE HOY: el táper de cena del viernes + el arroz + los frijoles + aceite de oliva 10 g.",
+      "TU CENA DE HOY: el táper de cena del viernes + el arroz + {leg} + aceite de oliva 10 g.",
       "EN TÁPERS:",
       "• 3 de almuerzo (domingo a martes): pechuga 1 bolsita + boniato ⅓ del total + vegetales 100 g",
       "• 3 de cena (sábado a lunes): cerdo 1 bolsita + vegetales 150 g",
@@ -281,7 +282,7 @@ const PREP = {
   noche: [
     ["Tu cena", [
       "Arroz: {ARROZ} g (crudo), recién hecho.",
-      "Frijoles negros: 120 g (media lata, escurridos).",
+      "{LEGN}",
       "Cerdo + vegetales (del táper, o recién hechos si hoy cocinaste).",
       "Aceite de oliva: 10 g.",
       "{MOSTAZA}",
@@ -327,7 +328,7 @@ const mer = (m) => m === "atun" ? ["Atún en agua (5 oz)", "7 latas", "Meriendas
 const COMPRAS = {
   tienda: "Presidente (carne al peso, paquetes pequeños)",
   semanas: MENU.semanas.map((w) => ({ costo: "$60–70", items: [...CARNES, carb(w.carbCena), mer(w.merienda),
-    ...BASE.map((x) => (w.sabor && x[0] === "Limones" ? ["Limones", "8", "½ al día para el pico de gallo + adobo", "$2–3"] : x)),
+    ...BASE.map((x) => (w.sabor && x[0] === "Limones" ? ["Limones", "8", "½ al día para el pico de gallo + adobo", "$2–3"] : w.leg === "lentejas" && x[0].startsWith("Frijoles") ? ["Lentejas de lata, sin sal (por ejemplo Flora; 3 raciones de 130 g por lata)", "3 latas", "7 cenas de 130 g (⅓ de lata)", "$7–10"] : x)),
     ...(w.sabor ? [["Cebolla", "1 mediana", "Pico de gallo: 20 g al día", "$1"], ["Cilantro", "1 manojo", "Pico de gallo: 5 g al día", "$1"]] : [])] })),
   siempre: "Compra siempre aceite en spray de 0 kcal para cocinar (dura varias semanas).",
   // Cosas que no son de cada semana: se marcan solo cuando las compras. [nombre, detalle, precio aproximado]
@@ -350,6 +351,8 @@ function prepTexto(t, w) {
     .replace("{CC}", w.carbCena.charAt(0).toUpperCase() + w.carbCena.slice(1))
     // el boniato tiene más calorías: 315 g por almuerzo en vez de 350 g
     .replace("Boniato: 1.050 g", "Boniato: 945 g").replace("Boniato: 700 g", "Boniato: 630 g")
+    .replace("{LEGN}", w.leg === "lentejas" ? "Lentejas: 130 g (⅓ de lata, escurridas)." : "Frijoles negros: 120 g (media lata, escurridos).")
+    .replaceAll("{LEG}", w.leg === "lentejas" ? "Lentejas: 130 g (⅓ de lata)" : "Frijoles negros: 120 g").replaceAll("{leg}", w.leg === "lentejas" ? "las lentejas" : "los frijoles")
     .replace("{MERIENDA}", w.merienda === "atun" ? "atún 1 lata + mayonesa light 15 g" : "sardinas 1 lata")
     .replace("{MOSTAZA}", w.sabor ? "Mostaza: 10 g + salsa picante a gusto." : "")
     .replace("{MOSTAZA2}", w.sabor ? " Mostaza 10 g + salsa picante." : "")

@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin internet y se actualiza sola.
-const CACHE = "mifit-1.11.3";
+const CACHE = "mifit-1.11.4";
 const FILES = ["./", "index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
