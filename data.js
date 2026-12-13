@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.13.0";
+const APP_VERSION = "1.13.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -97,7 +97,7 @@ const RUTINA = {
       alt: ["Sentadilla hack", "Sentadilla en Smith"] },
     { id: "hip_thrust", n: "Hip thrust en máquina o Smith", s: 3, r: [8, 12], d: 150,
       alt: ["Patada de glúteo en polea con tobillera", "Puente de glúteo con disco"] },
-    { id: "bulgara_smith", n: "Zancada búlgara en Smith", s: 2, r: [8, 12], d: 120, porPierna: true,
+    { id: "bulgara_smith", n: "Zancada búlgara en Smith (pie de atrás sobre un banco)", s: 2, r: [8, 12], d: 120, porPierna: true,
       alt: ["Prensa a una pierna", "Zancada búlgara sin peso en las manos"] },
     { id: "femoral_acostado", n: "Curl femoral acostado", s: 3, r: [10, 15], d: 90,
       alt: ["Curl femoral sentado"] },

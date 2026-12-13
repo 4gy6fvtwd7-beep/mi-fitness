@@ -508,7 +508,7 @@ ROUTES.gym = (v) => {
     const complete = st.sets.length && st.sets.every((s) => s.ok);
     html += `<div class="card ex ${complete ? "complete" : ""}" data-ex="${ej.id}">
       <div class="ex-head"><div><div class="ex-name">${esc(st.alt || ej.n)}</div>
-      <div class="muted small">${nSets} series de ${ej.r[0]} a ${ej.r[1]} reps${ej.porPierna ? " por pierna" : ""} · descansa ${mmss(ej.d)} min entre series</div></div>
+      <div class="muted small">${nSets} series${ej.porPierna ? ` con cada pierna (${nSets * 2} en total)` : ""} de ${ej.r[0]} a ${ej.r[1]} reps · descansa ${mmss(ej.d)} min entre series</div></div>
       <button class="btn sec small" data-alt="${ej.id}">Cambiar</button></div>
       ${u ? `<div class="muted small" style="margin-top:6px">Última vez (${fmtCorto(u.fecha)}): ${u.sets.map((s) => `${fmtN(s.w)}×${s.r}`).join(", ")}</div>` : ""}
       <div class="hint ${sug.up ? "up" : ""}">${esc(sug.txt)}</div>
