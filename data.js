@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.14.0";
+const APP_VERSION = "1.15.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -43,8 +43,10 @@ const MUSCULO = {
   gemelos_maq: "Gemelos", gemelos_sentado: "Gemelos", crunch_maq: "Abdomen", elev_piernas: "Abdomen",
 };
 
+// Cardio suave al final del torso (nunca después de la pierna ni corriendo). Wilson 2012; Schumann 2022 (metaanálisis, 43 estudios)
+const CARDIO = "Cardio suave: bici o caminadora inclinada, 20–25 min, a un ritmo en el que puedas hablar. Nada de correr.";
 const RUTINA = {
-  TA: { nombre: "Torso A", dia: 1, ejercicios: [
+  TA: { nombre: "Torso A", dia: 1, cardio: true, ejercicios: [
     { id: "press_pecho_maq", n: "Press de pecho en máquina, agarre neutro", s: 3, r: [6, 10], d: 150,
       alt: ["Press de pecho en Smith con muñequera rígida", "Aperturas en máquina (pec deck)"] },
     { id: "jalon_neutro", n: "Jalón al pecho, agarre neutro, con correas", s: 3, r: [8, 12], d: 150,
@@ -74,7 +76,7 @@ const RUTINA = {
     { id: "crunch_maq", n: "Crunch en máquina", s: 3, r: [10, 15], d: 75,
       alt: ["Crunch inverso en banco", "Crunch en el suelo con disco en el pecho"] },
   ]},
-  TB: { nombre: "Torso B", dia: 5, ejercicios: [
+  TB: { nombre: "Torso B", dia: 5, cardio: true, ejercicios: [
     { id: "press_hombro_maq", n: "Press de hombro en máquina, agarre neutro", s: 3, r: [6, 10], d: 150,
       alt: ["Press de hombro en Smith con muñequera rígida", "Elevaciones laterales extra en máquina"] },
     { id: "remo_polea_baja", n: "Remo en polea baja sentado, agarre neutro, con correas", s: 3, r: [8, 12], d: 150,

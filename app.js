@@ -410,7 +410,7 @@ ROUTES.hoy = (v) => {
       det = lista(c.items.map((i) => `${esc(i[0])}: <b>${esc(i[1])}</b>`));
     } else if (h.id === "gym") {
       titulo = `Gym · ${esc(RUTINA[ses].nombre)}`;
-      det = lista(RUTINA[ses].ejercicios.map((e) => esc(e.n))) + `<button class="btn sec small" onclick="go('gym')" style="width:100%">Abrir la rutina</button>`;
+      det = lista([...RUTINA[ses].ejercicios.map((e) => esc(e.n)), ...(RUTINA[ses].cardio ? [esc(CARDIO)] : [])]) + `<button class="btn sec small" onclick="go('gym')" style="width:100%">Abrir la rutina</button>`;
     } else if (h.id === "prep") {
       const tarea = tareaDe(k);
       titulo = tarea && /cocina/i.test(tarea[0]) ? "Cocinar y preparar" : "Preparar lo de mañana";
@@ -521,6 +521,7 @@ ROUTES.gym = (v) => {
       <div class="row" style="margin-top:6px;gap:6px"><button class="btn sec small" data-add="${ej.id}">+ Serie</button><button class="btn sec small" data-rest="${ej.d}">⏱ Descanso ${mmss(ej.d)}</button></div>
     </div>`;
   });
+  if (R.cardio) html += `<div class="card"><h2>🚴 Al final</h2><p style="margin:0">${esc(CARDIO)}</p></div>`;
   html += `<button class="btn" id="terminar">Terminar entreno</button><button class="btn sec" id="hist">Ver historial</button>`;
   v.innerHTML = html; save();
 
