@@ -510,10 +510,9 @@ ROUTES.gym = (v) => {
       <div class="ex-head"><div><div class="ex-name">${esc(st.alt || ej.n)}</div>
       <div class="muted small">${nSets} series${ej.porPierna ? ` con cada pierna (${nSets * 2} en total)` : ""} de ${ej.r[0]} a ${ej.r[1]} reps · descansa ${mmss(ej.d)} min entre series</div></div>
       <button class="btn sec small" data-alt="${ej.id}">Cambiar</button></div>
-      ${u ? `<div class="muted small" style="margin-top:6px">Última vez (${fmtCorto(u.fecha)}): ${u.sets.map((s) => `${fmtN(s.w)}×${s.r}`).join(", ")}</div>` : ""}
       <div class="hint ${sug.up ? "up" : ""}">${esc(sug.txt)}</div>
-      <table class="sets"><tr><th>Serie</th><th>Peso (lb)</th><th>Reps hechas</th><th>Hecha</th></tr>
-      ${st.sets.map((s, i) => `<tr><td class="n">${i + 1}</td>
+      <table class="sets"><tr><th>Serie</th><th>Vez pasada${u ? `<br><span class="muted">${esc(fmtCorto(u.fecha))}</span>` : ""}</th><th>Peso (lb)</th><th>Reps hechas</th><th>Hecha</th></tr>
+      ${st.sets.map((s, i) => `<tr><td class="n">${i + 1}</td><td class="prev">${u && u.sets[i] ? `${fmtN(u.sets[i].w)} lb<br>× ${u.sets[i].r}` : "—"}</td>
         <td><input type="number" inputmode="decimal" step="0.5" data-w="${i}" value="${esc(s.w)}" placeholder="${sug.peso != null ? fmtN(sug.peso) : "lb"}"></td>
         <td><input type="number" inputmode="numeric" data-r="${i}" value="${esc(s.r)}" placeholder="${ej.r[0]}–${ej.r[1]}"></td>
         <td><button class="set-ok ${s.ok ? "on" : ""}" data-ok="${i}" aria-label="Serie hecha">✓</button></td></tr>`).join("")}

@@ -202,3 +202,5 @@ ol.pasos li { margin-bottom: 6px; line-height: 1.35; }
 .aviso:last-of-type { border-bottom: 0; }
 ul.pasos { margin: 2px 0 6px; padding-left: 20px; }
 ul.pasos li { margin-bottom: 4px; }
+
+.sets td.prev{font-size:13px;color:var(--muted,#888);white-space:nowrap;text-align:center;line-height:1.2}
