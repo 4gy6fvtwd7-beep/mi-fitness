@@ -147,7 +147,7 @@ const planEmpezo = (k = today()) => k >= PLAN.inicio;
 const isoWeek = (k) => { const d = parseKey(k); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return keyOf(d); }; // lunes de esa semana
 // Semana del menú (1–4) que toca en una fecha. Antes de empezar, la semana 1.
 const menuInicio = () => MENU.inicio || PLAN.inicio;
-const semanaMenu = (k = today()) => (k >= menuInicio() ? Math.floor(daysBetween(menuInicio(), k) / 7) % MENU.semanas.length : 0);
+const semanaMenu = (k = today()) => (MENU.forzar && MENU.forzar[k] != null ? MENU.forzar[k] : k >= menuInicio() ? Math.floor(daysBetween(menuInicio(), k) / 7) % MENU.semanas.length : 0);
 // Días que quedan del menú actual (negativo = ya terminó)
 const diasMenu = (k = today()) => MENU.semanas.length * 7 - daysBetween(menuInicio(), k);
 const ETIQUETA = ["Desayuno", "Merienda", "Almuerzo", "Cena"];
@@ -155,7 +155,7 @@ const ETIQUETA = ["Desayuno", "Merienda", "Almuerzo", "Cena"];
 const arrozG = () => Math.max(40, Math.min(200, Math.round((ARROZ_BASE + (S.settings.kcal - PLAN.kcal) / 3.65) / 5) * 5));
 function semanaAjustada(i) {
   const W = MENU.semanas[i], g = arrozG();
-  if (g === ARROZ_BASE) return W;
+  if (g === ARROZ_BASE || W.arrozG) return W;
   const comidas = W.comidas.map((c) => ({ ...c, items: c.items.map((it) => it === A.arroz ? ["Arroz", `${g} g (crudo)`, Math.round(g * 3.65), Math.round(g * 0.07)] : it) }));
   return { ...W, comidas };
 }
@@ -1046,6 +1046,14 @@ window.go = go; window.closeModal = closeModal;
   if (cambio) save();
 }
 // Corrección de una sola vez: la compra del 6 de diciembre de 2026 sumó $205 en total.
+// Compra extra del lunes 14/12/2026 (una sola vez)
+if (!S.fix1214) {
+  if (!S.gastos.some((g) => g.f === "2026-12-14")) {
+    S.gastos.push({ id: Date.now(), f: "2026-12-14", n: "Compra extra (pavo, res molida, papa roja, brócoli, manzanas, salmón, HC Fudge Bar)", p: 100.37, t: "BJ's" });
+    S.gastos.push({ id: Date.now() + 1, f: "2026-12-14", n: "Coca-Cola Zero", p: 10, t: "BJ's" });
+  }
+  S.fix1214 = true; save();
+}
 if (!S.fix205) {
   const sem = S.gastos.filter((g) => semCompra(g.f) === "2026-12-07");
   const tot = sem.reduce((a, g) => a + g.p, 0);
