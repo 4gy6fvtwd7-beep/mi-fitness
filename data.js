@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.15.1";
+const APP_VERSION = "1.15.2";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan

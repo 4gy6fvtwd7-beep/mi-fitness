@@ -225,7 +225,7 @@ function promSemanas(minDesde) {
 
 // ---------------------------------------------------------------- gym helpers
 const e1rm = (w, r) => (w > 0 && r > 0 ? w * (1 + r / 30) : 0);
-const exKey = (id, alt) => (alt ? `${id}|${alt}` : id);
+const exKey = (id, alt, placa) => (alt ? `${id}|${alt}` : id) + (placa ? "|placa" : "");
 function ultimaVez(key, antesDe) {
   for (let i = S.gym.length - 1; i >= 0; i--) {
     const g = S.gym[i];
@@ -238,6 +238,11 @@ function ultimaVez(key, antesDe) {
 function seriesObjetivo(ej) { return semanaPlan() <= 2 ? Math.min(2, ej.s) : ej.s; }
 function sugerencia(ej, key) {
   const u = ultimaVez(key, today());
+  if (u && key.endsWith("|placa")) {
+    const w = Math.max(...u.sets.map((s) => s.w || 0)), [lo, hi] = ej.r, top = u.sets.filter((s) => s.w >= w);
+    if (top.length >= seriesObjetivo(ej) && top.every((s) => s.r >= ej.r[1])) return { txt: `¡Toca subir! Pasa a la placa ${fmtN(w + 1)} y vuelve a ${lo} reps.`, peso: w + 1, up: true };
+    return { txt: `Misma placa (${fmtN(w)}). Intenta sumar 1 rep en alguna serie hasta llegar a ${hi}.`, peso: w, up: false };
+  }
   if (!u) return { txt: semanaPlan() <= 2 ? "Primera vez: elige un peso con el que te queden 3 reps en reserva." : "Primera vez: elige un peso con el que te queden 1–2 reps en reserva.", peso: null, up: false };
   const w = Math.max(...u.sets.map((s) => s.w || 0));
   const [lo, hi] = ej.r;
@@ -500,7 +505,7 @@ ROUTES.gym = (v) => {
 
   R.ejercicios.forEach((ej) => {
     const st = dr.ex[ej.id] ||= { alt: null, sets: [] };
-    const key = exKey(ej.id, st.alt);
+    const key = exKey(ej.id, st.alt, st.placa);
     const nSets = seriesObjetivo(ej);
     while (st.sets.length < nSets) st.sets.push({ w: "", r: "", ok: false });
     const u = ultimaVez(key, today());
@@ -511,13 +516,13 @@ ROUTES.gym = (v) => {
       <div class="muted small">${nSets} series${ej.porPierna ? ` con cada pierna (${nSets * 2} en total)` : ""} de ${ej.r[0]} a ${ej.r[1]} reps · descansa ${mmss(ej.d)} min entre series</div></div>
       <button class="btn sec small" data-alt="${ej.id}">Cambiar</button></div>
       <div class="hint ${sug.up ? "up" : ""}">${esc(sug.txt)}</div>
-      <table class="sets"><tr><th>Serie</th><th>Vez pasada${u ? `<br><span class="muted">${esc(fmtCorto(u.fecha))}</span>` : ""}</th><th>Peso (lb)</th><th>Reps hechas</th><th>Hecha</th></tr>
-      ${st.sets.map((s, i) => `<tr><td class="n">${i + 1}</td><td class="prev">${u && u.sets[i] ? `${fmtN(u.sets[i].w)} lb<br>× ${u.sets[i].r}` : "—"}</td>
-        <td><input type="number" inputmode="decimal" step="0.5" data-w="${i}" value="${esc(s.w)}" placeholder="${sug.peso != null ? fmtN(sug.peso) : "lb"}"></td>
+      <table class="sets"><tr><th>Serie</th><th>Vez pasada${u ? `<br><span class="muted">${esc(fmtCorto(u.fecha))}</span>` : ""}</th><th>${st.placa ? "Placa nº" : "Peso (lb)"}</th><th>Reps hechas</th><th>Hecha</th></tr>
+      ${st.sets.map((s, i) => `<tr><td class="n">${i + 1}</td><td class="prev">${u && u.sets[i] ? `${st.placa ? "placa " : ""}${fmtN(u.sets[i].w)}${st.placa ? "" : " lb"}<br>× ${u.sets[i].r}` : "—"}</td>
+        <td><input type="number" inputmode="decimal" step="0.5" data-w="${i}" value="${esc(s.w)}" placeholder="${sug.peso != null ? fmtN(sug.peso) : st.placa ? "nº" : "lb"}"></td>
         <td><input type="number" inputmode="numeric" data-r="${i}" value="${esc(s.r)}" placeholder="${ej.r[0]}–${ej.r[1]}"></td>
         <td><button class="set-ok ${s.ok ? "on" : ""}" data-ok="${i}" aria-label="Serie hecha">✓</button></td></tr>`).join("")}
       </table>
-      <div class="row" style="margin-top:6px;gap:6px"><button class="btn sec small" data-add="${ej.id}">+ Serie</button><button class="btn sec small" data-rest="${ej.d}">⏱ Descanso ${mmss(ej.d)}</button></div>
+      <div class="row" style="margin-top:6px;gap:6px"><button class="btn sec small" data-add="${ej.id}">+ Serie</button><button class="btn sec small" data-placa="${ej.id}">${st.placa ? "Libras" : "Placas"}</button><button class="btn sec small" data-rest="${ej.d}">⏱ Descanso ${mmss(ej.d)}</button></div>
     </div>`;
   });
   if (R.cardio) html += `<div class="card"><h2>🚴 Al final</h2><p style="margin:0">${esc(CARDIO)}</p></div>`;
@@ -545,6 +550,8 @@ ROUTES.gym = (v) => {
       save(); keepScroll(render);
     }));
     $(`[data-add]`, card).addEventListener("click", () => { st.sets.push({ w: "", r: "", ok: false }); save(); keepScroll(render); });
+    // Máquina sin el peso marcado: se anota el número de placa (contando desde arriba) y se guarda aparte
+    $(`[data-placa]`, card).addEventListener("click", () => { st.placa = !st.placa; st.sets = st.sets.map(() => ({ w: "", r: "", ok: false })); save(); keepScroll(render); if (st.placa) toast("Anota el número de placa, contando desde arriba"); });
     $(`[data-rest]`, card).addEventListener("click", () => startTimer(ej.d));
     $(`[data-alt]`, card).addEventListener("click", () => {
       const base = (x) => x.toLowerCase().replace(/\s*\(.*?\)\s*/g, " ").replace(/,.*$/, "").trim();
@@ -579,7 +586,7 @@ function terminarEntreno(sel) {
   R.ejercicios.forEach((ej) => {
     const st = dr.ex[ej.id]; if (!st) return;
     const sets = st.sets.filter((s) => s.ok || (s.r !== "" && s.w !== "")).map((s) => ({ w: num(s.w) || 0, r: parseInt(s.r, 10) || 0 })).filter((s) => s.r > 0);
-    if (sets.length) ex[exKey(ej.id, st.alt)] = { nombre: st.alt || ej.n, sets };
+    if (sets.length) ex[exKey(ej.id, st.alt, st.placa)] = { nombre: (st.alt || ej.n) + (st.placa ? " (en placas)" : ""), sets };
   });
   if (!Object.keys(ex).length) return toast("Marca al menos una serie");
   modal(`<h2>¿Cómo está la muñeca?</h2><p class="muted small">0 = nada de dolor · 10 = dolor máximo. Lo que importa es durante el entreno.</p>
@@ -598,7 +605,7 @@ function terminarEntreno(sel) {
     let html = `<h2>✅ Entreno guardado</h2>`;
     if (prs.length) html += `<p>🏆 Récord nuevo en: <b>${prs.map(esc).join(", ")}</b></p>`;
     if (m > 3) {
-      const conAlt = R.ejercicios.filter((ej) => ej.alt && ej.alt.length && ex[exKey(ej.id, dr.ex[ej.id]?.alt)]);
+      const conAlt = R.ejercicios.filter((ej) => ej.alt && ej.alt.length && ex[exKey(ej.id, dr.ex[ej.id]?.alt, dr.ex[ej.id]?.placa)]);
       html += `<div class="banner"><b>La muñeca está en ${m}/10.</b> Pasa de 3: la próxima vez cambia los ejercicios que te molestaron por una opción más segura (botón “Cambiar”), y si mañana está peor, descansa y consulta a un fisioterapeuta.</div>
         <h3>Alternativas</h3><ul>${conAlt.map((ej) => `<li><b>${esc(ej.n)}</b> → ${ej.alt.map(esc).join(" · ")}</li>`).join("")}</ul>`;
     } else html += `<p class="muted">Muñeca ${m}/10: bien. Recuerda comer la cena con proteína y dormir 7,5 h.</p>`;
@@ -854,7 +861,7 @@ ROUTES.progreso = (v) => {
     <div class="photos" id="fotos" style="margin-top:10px"></div></div>`;
   // récords
   const rec = records(); const recs = Object.entries(rec).sort((a, b) => a[1].nombre.localeCompare(b[1].nombre));
-  html += `<div class="card"><h2>🏆 Récords</h2>${recs.length ? `<table class="t"><tr><th>Ejercicio</th><th class="r">Mejor serie</th><th class="r">1RM est.</th></tr>${recs.map(([, r]) => `<tr><td>${esc(r.nombre)}<div class="muted small">${fmtCorto(r.fecha)}</div></td><td class="r">${fmtN(r.w)}×${r.r}</td><td class="r">${Math.round(r.v)}</td></tr>`).join("")}</table><p class="muted small">1RM estimado con la fórmula de Epley. Sirve para ver si la fuerza sube.</p>` : `<p class="muted">Aparecerán cuando guardes entrenos.</p>`}</div>`;
+  html += `<div class="card"><h2>🏆 Récords</h2>${recs.length ? `<table class="t"><tr><th>Ejercicio</th><th class="r">Mejor serie</th><th class="r">1RM est.</th></tr>${recs.map(([, r]) => `<tr><td>${esc(r.nombre)}<div class="muted small">${fmtCorto(r.fecha)}</div></td><td class="r">${fmtN(r.w)}×${r.r}</td><td class="r">${/\(en placas\)$/.test(r.nombre) ? "—" : Math.round(r.v)}</td></tr>`).join("")}</table><p class="muted small">1RM estimado con la fórmula de Epley. Sirve para ver si la fuerza sube.</p>` : `<p class="muted">Aparecerán cuando guardes entrenos.</p>`}</div>`;
   html += `<button class="btn sec" onclick="go('revision')">📊 Revisión semanal</button>`;
   v.innerHTML = html;
 
