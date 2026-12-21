@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.18.0";
+const APP_VERSION = "1.18.1";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -111,18 +111,21 @@ const RUTINA = {
       alt: ["Crunch inverso en banco"] },
   ]},
 };
-// Desde el 4/1/2027 (si te recuperas bien): más series y tríceps sobre la cabeza en el lunes.
+// Brazos (pedido por David el 21/12/2026): bíceps y tríceps a 3 series desde ya; tríceps sobre la cabeza
+// en el Torso A desde el 22/12 (el 21/12 pudo haber anotado ya la cuerda hacia abajo).
+// Desde el 4/1/2027 (si te recuperas bien): press de pecho y jalón a 4 series.
 // El historial de cada ejercicio se guarda por su id, así que lo anterior no se toca.
 (() => {
   const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  if (hoy < PROGRESION_DESDE) return;
-  const masSeries = { press_pecho_maq: 4, jalon_neutro: 4, curl_martillo_cuerda: 3, curl_manc: 3 };
-  Object.values(RUTINA).forEach((r) => r.ejercicios.forEach((e) => {
-    if (masSeries[e.id]) { e.s = masSeries[e.id]; e.nota = `Desde el 4/1 son ${e.s} series. Si llegas muy cansado o la fuerza baja, haz ${e.s - 1}.`; }
-  }));
   const k = RUTINA.TA.ejercicios.findIndex((e) => e.id === "triceps_cuerda");
-  if (k >= 0) RUTINA.TA.ejercicios[k] = { id: "triceps_sobre_cabeza", n: "Extensión de tríceps sobre la cabeza con cuerda en polea", s: 2, r: [10, 15], d: 75,
+  if (hoy >= "2026-12-22" && k >= 0) RUTINA.TA.ejercicios[k] = { id: "triceps_sobre_cabeza", n: "Extensión de tríceps sobre la cabeza con cuerda en polea", s: 2, r: [10, 15], d: 75,
     alt: ["Tríceps en polea con cuerda (si te molesta la muñeca)", "Extensión de tríceps en máquina", "Tríceps en polea con tobillera (sin agarre)"] };
+  const brazos = ["curl_martillo_cuerda", "curl_manc", "triceps_cuerda", "triceps_sobre_cabeza", "triceps_maq"];
+  const empuje = hoy >= PROGRESION_DESDE ? ["press_pecho_maq", "jalon_neutro"] : [];
+  Object.values(RUTINA).forEach((r) => r.ejercicios.forEach((e) => {
+    if (hoy >= "2026-12-21" && brazos.includes(e.id)) e.s = 3;
+    if (empuje.includes(e.id)) { e.s = 4; e.nota = "Desde el 4/1 son 4 series. Si llegas muy cansado o la fuerza baja, haz 3."; }
+  }));
 })();
 
 // ---------------- MENÚ DEL MES ----------------
