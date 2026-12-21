@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.16.0";
+const APP_VERSION = "1.17.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -44,12 +44,14 @@ const MUSCULO = {
 };
 
 // Cardio suave al final del torso (nunca después de la pierna ni corriendo). Wilson 2012; Schumann 2022 (metaanálisis, 43 estudios)
-const CARDIO = "Cardio suave: bici o caminadora inclinada, 20–25 min, a un ritmo en el que puedas hablar. Nada de correr.";
+// Desde el 4/1/2027 (si te recuperas bien): cardio 25 min y 4 series en press de pecho y jalón
+const PROGRESION_DESDE = "2027-01-04";
+const cardioTxt = (k) => `Cardio suave: bici o caminadora inclinada, ${k >= PROGRESION_DESDE ? 25 : 20} min, a un ritmo en el que puedas hablar. Nada de correr.`;
 const RUTINA = {
   TA: { nombre: "Torso A", dia: 1, cardio: true, ejercicios: [
-    { id: "press_pecho_maq", n: "Press de pecho en máquina, agarre neutro", s: 3, r: [6, 10], d: 150,
+    { id: "press_pecho_maq", n: "Press de pecho en máquina, agarre neutro", s: 3, s4: true, r: [6, 10], d: 150,
       alt: ["Press de pecho en Smith con muñequera rígida", "Aperturas en máquina (pec deck)"] },
-    { id: "jalon_neutro", n: "Jalón al pecho, agarre neutro, con correas", s: 3, r: [8, 12], d: 150,
+    { id: "jalon_neutro", n: "Jalón al pecho, agarre neutro, con correas", s: 3, s4: true, r: [8, 12], d: 150,
       alt: ["Jalón a una mano en polea con correa", "Pullover en polea con cuerda"] },
     { id: "press_incl_maq", n: "Press inclinado en máquina", s: 2, r: [8, 12], d: 120,
       alt: ["Aperturas inclinadas en polea con tobilleras", "Press inclinado en Smith con muñequera"] },
@@ -62,7 +64,7 @@ const RUTINA = {
     { id: "curl_martillo_cuerda", n: "Curl martillo en polea con cuerda", s: 2, r: [10, 15], d: 75,
       alt: ["Curl de bíceps con mancuernas", "Curl martillo con mancuernas", "Curl en máquina predicador", "Curl en polea con tobillera (sin agarre)"] },
   ]},
-  PA: { nombre: "Pierna A", dia: 3, ejercicios: [
+  PA: { nombre: "Pierna A", dia: 3, rir: "2–3", ejercicios: [
     { id: "hack", n: "Sentadilla hack (o prensa)", s: 3, r: [6, 10], d: 180,
       alt: ["Prensa de piernas", "Sentadilla en Smith"] },
     { id: "rdl_mancuernas", n: "Peso muerto rumano con mancuernas y correas", s: 3, r: [8, 10], d: 150,
@@ -94,7 +96,7 @@ const RUTINA = {
     { id: "triceps_maq", n: "Tríceps en máquina (fondos sentado)", s: 2, r: [10, 15], d: 75,
       alt: ["Tríceps en polea con cuerda", "Tríceps en polea con tobillera"] },
   ]},
-  PB: { nombre: "Pierna B", dia: 0, ejercicios: [
+  PB: { nombre: "Pierna B", dia: 0, rir: "2–3", ejercicios: [
     { id: "prensa", n: "Prensa de piernas", s: 3, r: [8, 12], d: 180,
       alt: ["Sentadilla hack", "Sentadilla en Smith"] },
     { id: "hip_thrust", n: "Hip thrust en máquina o Smith", s: 3, r: [8, 12], d: 150,
