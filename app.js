@@ -235,7 +235,7 @@ function ultimaVez(key, antesDe) {
   }
   return null;
 }
-function seriesObjetivo(ej) { return semanaPlan() <= 2 ? Math.min(2, ej.s) : ej.s4 && today() >= PROGRESION_DESDE ? 4 : ej.s; }
+function seriesObjetivo(ej) { return semanaPlan() <= 2 ? Math.min(2, ej.s) : ej.s; }
 function sugerencia(ej, key) {
   const u = ultimaVez(key, today());
   if (u && key.endsWith("|placa")) {
@@ -516,7 +516,7 @@ ROUTES.gym = (v) => {
       <div class="ex-head"><div><div class="ex-name">${esc(st.alt || ej.n)}</div>
       <div class="muted small">${nSets} series${ej.porPierna ? ` con cada pierna (${nSets * 2} en total)` : ""} de ${ej.r[0]} a ${ej.r[1]} reps · descansa ${mmss(ej.d)} min entre series</div></div>
       <button class="btn sec small" data-alt="${ej.id}">Cambiar</button></div>
-      ${ej.s4 && today() >= PROGRESION_DESDE ? `<div class="muted small" style="margin-top:4px">Desde el 4/1 son 4 series. Si llegas muy cansado o la fuerza baja, haz solo 3.</div>` : ""}
+      ${ej.nota ? `<div class="muted small" style="margin-top:4px">${esc(ej.nota)}</div>` : ""}
       <div class="hint ${sug.up ? "up" : ""}">${esc(sug.txt)}</div>
       <table class="sets"><tr><th>Serie</th><th>Vez pasada${u ? `<br><span class="muted">${esc(fmtCorto(u.fecha))}</span>` : ""}</th><th>${st.placa ? "Placa nº" : "Peso (lb)"}</th><th>Reps hechas</th><th>Hecha</th></tr>
       ${st.sets.map((s, i) => `<tr><td class="n">${i + 1}</td><td class="prev">${u && u.sets[i] ? `${st.placa ? "placa " : ""}${fmtN(u.sets[i].w)}${st.placa ? "" : " lb"}<br>× ${u.sets[i].r}` : "—"}</td>

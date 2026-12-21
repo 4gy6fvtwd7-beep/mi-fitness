@@ -4,7 +4,7 @@
 //  APP_VERSION para que el teléfono descargue la versión nueva.
 // =====================================================================
 
-const APP_VERSION = "1.17.0";
+const APP_VERSION = "1.18.0";
 
 const PLAN = {
   inicio: "2026-12-07",     // primer lunes del plan
@@ -37,7 +37,7 @@ const MUSCULO = {
   press_pecho_maq: "Pecho", press_incl_maq: "Pecho", press_pecho_b: "Pecho", pec_deck: "Pecho", press_declinado: "Pecho",
   jalon_neutro: "Espalda", remo_apoyo: "Espalda", remo_polea_baja: "Espalda", pullover_polea: "Espalda",
   lat_polea: "Hombro", lat_maq: "Hombro", press_hombro_maq: "Hombro",
-  triceps_cuerda: "Tríceps", triceps_maq: "Tríceps", curl_martillo_cuerda: "Bíceps", curl_manc: "Bíceps",
+  triceps_cuerda: "Tríceps", triceps_sobre_cabeza: "Tríceps", triceps_maq: "Tríceps", curl_martillo_cuerda: "Bíceps", curl_manc: "Bíceps",
   hack: "Cuádriceps", ext_cuad: "Cuádriceps", prensa: "Cuádriceps", bulgara_smith: "Cuádriceps",
   rdl_mancuernas: "Femoral", femoral_sentado: "Femoral", femoral_acostado: "Femoral", hip_thrust: "Glúteo",
   gemelos_maq: "Gemelos", gemelos_sentado: "Gemelos", crunch_maq: "Abdomen", elev_piernas: "Abdomen",
@@ -49,9 +49,9 @@ const PROGRESION_DESDE = "2027-01-04";
 const cardioTxt = (k) => `Cardio suave: bici o caminadora inclinada, ${k >= PROGRESION_DESDE ? 25 : 20} min, a un ritmo en el que puedas hablar. Nada de correr.`;
 const RUTINA = {
   TA: { nombre: "Torso A", dia: 1, cardio: true, ejercicios: [
-    { id: "press_pecho_maq", n: "Press de pecho en máquina, agarre neutro", s: 3, s4: true, r: [6, 10], d: 150,
+    { id: "press_pecho_maq", n: "Press de pecho en máquina, agarre neutro", s: 3, r: [6, 10], d: 150,
       alt: ["Press de pecho en Smith con muñequera rígida", "Aperturas en máquina (pec deck)"] },
-    { id: "jalon_neutro", n: "Jalón al pecho, agarre neutro, con correas", s: 3, s4: true, r: [8, 12], d: 150,
+    { id: "jalon_neutro", n: "Jalón al pecho, agarre neutro, con correas", s: 3, r: [8, 12], d: 150,
       alt: ["Jalón a una mano en polea con correa", "Pullover en polea con cuerda"] },
     { id: "press_incl_maq", n: "Press inclinado en máquina", s: 2, r: [8, 12], d: 120,
       alt: ["Aperturas inclinadas en polea con tobilleras", "Press inclinado en Smith con muñequera"] },
@@ -111,6 +111,19 @@ const RUTINA = {
       alt: ["Crunch inverso en banco"] },
   ]},
 };
+// Desde el 4/1/2027 (si te recuperas bien): más series y tríceps sobre la cabeza en el lunes.
+// El historial de cada ejercicio se guarda por su id, así que lo anterior no se toca.
+(() => {
+  const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (hoy < PROGRESION_DESDE) return;
+  const masSeries = { press_pecho_maq: 4, jalon_neutro: 4, curl_martillo_cuerda: 3, curl_manc: 3 };
+  Object.values(RUTINA).forEach((r) => r.ejercicios.forEach((e) => {
+    if (masSeries[e.id]) { e.s = masSeries[e.id]; e.nota = `Desde el 4/1 son ${e.s} series. Si llegas muy cansado o la fuerza baja, haz ${e.s - 1}.`; }
+  }));
+  const k = RUTINA.TA.ejercicios.findIndex((e) => e.id === "triceps_cuerda");
+  if (k >= 0) RUTINA.TA.ejercicios[k] = { id: "triceps_sobre_cabeza", n: "Extensión de tríceps sobre la cabeza con cuerda en polea", s: 2, r: [10, 15], d: 75,
+    alt: ["Tríceps en polea con cuerda (si te molesta la muñeca)", "Extensión de tríceps en máquina", "Tríceps en polea con tobillera (sin agarre)"] };
+})();
 
 // ---------------- MENÚ DEL MES ----------------
 // Solo alimentos sencillos, en gramos. Cada semana se come LO MISMO los 7 días.
