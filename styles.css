@@ -205,3 +205,5 @@ ul.pasos li { margin-bottom: 4px; }
 
 .sets td.prev{font-size:13px;color:var(--muted,#888);white-space:nowrap;text-align:center;line-height:1.2}
 .ex .row .btn.small{white-space:nowrap;flex:1 1 auto}
+.del-set{background:none;border:0;color:inherit;font:inherit;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;margin:0 auto}
+.del-set small{font-size:11px;opacity:.55}

@@ -519,7 +519,7 @@ ROUTES.gym = (v) => {
       ${ej.nota ? `<div class="muted small" style="margin-top:4px">${esc(ej.nota)}</div>` : ""}
       <div class="hint ${sug.up ? "up" : ""}">${esc(sug.txt)}</div>
       <table class="sets"><tr><th>Serie</th><th>Vez pasada${u ? `<br><span class="muted">${esc(fmtCorto(u.fecha))}</span>` : ""}</th><th>${st.placa ? "Placa nº" : "Peso (lb)"}</th><th>Reps hechas</th><th>Hecha</th></tr>
-      ${st.sets.map((s, i) => `<tr><td class="n">${i + 1}</td><td class="prev">${u && u.sets[i] ? `${st.placa ? "placa " : ""}${fmtN(u.sets[i].w)}${st.placa ? "" : " lb"}<br>× ${u.sets[i].r}` : "—"}</td>
+      ${st.sets.map((s, i) => `<tr><td class="n"><button class="del-set" data-del="${i}" aria-label="Borrar serie ${i + 1}">${i + 1}<small>🗑</small></button></td><td class="prev">${u && u.sets[i] ? `${st.placa ? "placa " : ""}${fmtN(u.sets[i].w)}${st.placa ? "" : " lb"}<br>× ${u.sets[i].r}` : "—"}</td>
         <td><input type="number" inputmode="decimal" step="0.5" data-w="${i}" value="${esc(s.w)}" placeholder="${sug.peso != null ? fmtN(sug.peso) : st.placa ? "nº" : "lb"}"></td>
         <td><input type="number" inputmode="numeric" data-r="${i}" value="${esc(s.r)}" placeholder="${ej.r[0]}–${ej.r[1]}"></td>
         <td><button class="set-ok ${s.ok ? "on" : ""}" data-ok="${i}" aria-label="Serie hecha">✓</button></td></tr>`).join("")}
@@ -552,6 +552,13 @@ ROUTES.gym = (v) => {
       save(); keepScroll(render);
     }));
     $(`[data-add]`, card).addEventListener("click", () => { st.sets.push({ w: "", r: "", ok: false }); save(); keepScroll(render); });
+    // Borrar una serie (pide confirmación)
+    $$("[data-del]", card).forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.del), s = st.sets[i];
+      modal(`<h2>¿Borrar la serie ${i + 1}?</h2><p class="muted">${esc(st.alt || ej.n)}${s && (s.w !== "" || s.r !== "") ? ` · ${esc(String(s.w || "—"))} ${st.placa ? "placa" : "lb"} × ${esc(String(s.r || "—"))}` : ""}</p>
+        <button class="btn" id="del-si" style="background:#ef4444">Sí, borrarla</button><button class="btn sec" onclick="closeModal()">No, dejarla</button>`);
+      $("#del-si").addEventListener("click", () => { st.sets.splice(i, 1); save(); closeModal(); keepScroll(render); toast("Serie borrada"); });
+    }));
     // Máquina sin el peso marcado: se anota el número de placa (contando desde arriba) y se guarda aparte
     $(`[data-placa]`, card).addEventListener("click", () => { st.placa = !st.placa; st.sets = st.sets.map(() => ({ w: "", r: "", ok: false })); save(); keepScroll(render); if (st.placa) toast("Anota el número de placa, contando desde arriba"); });
     $(`[data-rest]`, card).addEventListener("click", () => startTimer(ej.d));
